@@ -1,0 +1,824 @@
+{% doc %}
+  @prompt
+    Create a custom home page section that features a single product with all the key elements from a product page, including product image, title, price, description, subscription widget, and add to cart button. The section should be customizable so merchants can select which product to feature., Can you ensure that the section is 50/50 on desktop? It should have the product image on the left 50 and the product title, variants, qty, and CTA on the right
+
+{% enddoc %}
+{% assign ai_gen_id = section.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-featured-product-{{ ai_gen_id }} {
+    padding: {{ section.settings.section_padding_top }}px 0 {{ section.settings.section_padding_bottom }}px;
+    background-color: {{ section.settings.background_color }};
+  }
+
+  .ai-featured-product-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-featured-product-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap:60px;
+    align-items: center;
+  }
+
+  .ai-featured-product-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;}
+
+  .ai-featured-product-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    border-radius: {{ section.settings.image_border_radius }}px;
+  }
+
+  .ai-featured-product-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: #f4f4f4;
+    border-radius: {{ section.settings.image_border_radius }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-featured-product-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-featured-product-content-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ai-featured-product-title-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    margin: 0;
+    font-size: {{ section.settings.title_size }}px;
+    line-height: 1.2;
+  }
+
+  .ai-featured-product-price-{{ ai_gen_id }} {
+    color: {{ section.settings.price_color }};
+    font-size: {{ section.settings.price_size }}px;
+    font-weight: 600;
+  }
+
+  .ai-featured-product-price-compare-{{ ai_gen_id }} {
+    text-decoration: line-through;
+    opacity: 0.7;
+    margin-left: 8px;
+  }
+
+  .ai-featured-product-description-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.description_size }}px;
+    line-height: 1.5;
+  }
+
+  .ai-featured-product-form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-featured-product-variants-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-featured-product-variant-group-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-featured-product-variant-label-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .ai-featured-product-variant-options-{{ ai_gen_id }} {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ai-featured-product-variant-option-{{ ai_gen_id }} {
+    padding: 8px 16px;
+    border: 1px solid {{ section.settings.variant_border_color }};
+    background-color: {{ section.settings.variant_background_color }};
+    color: {{ section.settings.text_color }};
+    border-radius: {{ section.settings.variant_border_radius }}px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ai-featured-product-variant-option-{{ ai_gen_id }}:hover {
+    background-color: {{ section.settings.variant_hover_color }};
+  }
+
+  .ai-featured-product-variant-option-{{ ai_gen_id }}.selected {
+    background-color: {{ section.settings.variant_selected_color }};
+    border-color: {{ section.settings.variant_selected_color }};color: {{ section.settings.variant_selected_text_color }};
+  }
+
+  .ai-featured-product-quantity-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ai-featured-product-quantity-label-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .ai-featured-product-quantity-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    border: 1px solid {{ section.settings.variant_border_color }};
+    border-radius: {{ section.settings.variant_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-featured-product-quantity-button-{{ ai_gen_id }} {
+    background: {{ section.settings.variant_background_color }};
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: {{ section.settings.text_color }};
+    transition: background-color 0.2s ease;
+  }
+
+  .ai-featured-product-quantity-button-{{ ai_gen_id }}:hover {
+    background-color: {{ section.settings.variant_hover_color }};
+  }
+
+  .ai-featured-product-quantity-input-{{ ai_gen_id }} {
+    border: none;
+    text-align: center;
+    width: 60px;
+    padding: 8px 4px;
+    background: transparent;
+    color: {{ section.settings.text_color }};
+  }
+
+  .ai-featured-product-subscription-{{ ai_gen_id }} {
+    padding: 16px;
+    background-color: {{ section.settings.subscription_background_color }};
+    border-radius: {{ section.settings.variant_border_radius }}px;
+    border: 1px solid {{ section.settings.variant_border_color }};
+  }
+
+  .ai-featured-product-subscription-title-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  .ai-featured-product-subscription-options-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-featured-product-subscription-option-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-featured-product-subscription-radio-{{ ai_gen_id }} {
+    margin: 0;
+  }
+
+  .ai-featured-product-subscription-label-{{ ai_gen_id }} {
+    color: {{ section.settings.text_color }};
+    font-size: 14px;
+  }
+
+  .ai-featured-product-buttons-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-featured-product-add-to-cart-{{ ai_gen_id }} {
+    padding: 16px 24px;
+    background-color: {{ section.settings.button_color }};
+    color: {{ section.settings.button_text_color }};
+    border: none;
+    border-radius: {{ section.settings.button_border_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+  }
+
+  .ai-featured-product-add-to-cart-{{ ai_gen_id }}:hover {
+    background-color: {{ section.settings.button_hover_color }};
+  }
+
+  .ai-featured-product-add-to-cart-{{ ai_gen_id }}:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+  }
+
+  .ai-featured-product-buy-now-{{ ai_gen_id }} {
+    padding: 16px 24px;
+    background-color: {{ section.settings.secondary_button_color }};
+    color: {{ section.settings.secondary_button_text_color }};
+    border: 1px solid {{ section.settings.secondary_button_border_color }};
+    border-radius: {{ section.settings.button_border_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+
+  .ai-featured-product-buy-now-{{ ai_gen_id }}:hover {
+    background-color: {{ section.settings.secondary_button_hover_color }};
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-featured-product-grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .ai-featured-product-{{ ai_gen_id }} {
+      padding: {{ section.settings.section_padding_top | times: 0.7 }}px 0 {{ section.settings.section_padding_bottom | times: 0.7 }}px;
+    }
+
+    .ai-featured-product-container-{{ ai_gen_id }} {
+      padding: 0 16px;
+    }
+
+    .ai-featured-product-title-{{ ai_gen_id }} {
+      font-size: {{ section.settings.title_size | times: 0.8 }}px;
+    }
+
+    .ai-featured-product-buttons-{{ ai_gen_id }} {
+      position: sticky;
+      bottom: 0;
+      background: {{ section.settings.background_color }};
+      padding: 16px 0;
+      margin: 0 -16px;
+      padding-left: 16px;
+      padding-right: 16px;}
+  }
+{% endstyle %}
+
+<featured-product-{{ ai_gen_id }} class="ai-featured-product-{{ ai_gen_id }}" {{ section.shopify_attributes }}>
+  <div class="ai-featured-product-container-{{ ai_gen_id }}">
+    {% if section.settings.featured_product != blank %}
+      {% assign product = section.settings.featured_product %}<div class="ai-featured-product-grid-{{ ai_gen_id }}"><div class="ai-featured-product-image-wrapper-{{ ai_gen_id }}">
+          {% if product.featured_image %}
+            <img
+              src="{{ product.featured_image | image_url: width: 800 }}"
+              alt="{{ product.featured_image.alt | escape }}"
+              class="ai-featured-product-image-{{ ai_gen_id }}"
+              loading="lazy"
+              width="{{ product.featured_image.width }}"
+              height="{{ product.featured_image.height }}"
+            >
+          {% else %}
+            <div class="ai-featured-product-image-placeholder-{{ ai_gen_id }}">
+              {{ 'product-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="ai-featured-product-content-{{ ai_gen_id }}">
+          <h2 class="ai-featured-product-title-{{ ai_gen_id }}">{{ product.title }}</h2>
+          <div class="ai-featured-product-price-{{ ai_gen_id }}"><span class="ai-featured-product-price-current-{{ ai_gen_id }}">{{ product.price | money }}</span>
+            {% if product.compare_at_price > product.price %}
+              <span class="ai-featured-product-price-compare-{{ ai_gen_id }}">{{ product.compare_at_price | money }}</span>
+            {% endif %}
+          </div>
+
+          {% if section.settings.show_description and product.description != blank %}
+            <div class="ai-featured-product-description-{{ ai_gen_id }}">
+              {{ product.description | truncate: 200 }}
+            </div>
+          {% endif %}
+
+          {% form 'product', product, class: 'ai-featured-product-form-' | append: ai_gen_id %}
+            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+            
+            {% unless product.has_only_default_variant %}
+              <div class="ai-featured-product-variants-{{ ai_gen_id }}">
+                {% for option in product.options_with_values %}
+                  <div class="ai-featured-product-variant-group-{{ ai_gen_id }}">
+                    <label class="ai-featured-product-variant-label-{{ ai_gen_id }}">{{ option.name }}</label>
+                    <div class="ai-featured-product-variant-options-{{ ai_gen_id }}">
+                      {% for value in option.values %}
+                        <input
+                          type="radio"
+                          id="{{ ai_gen_id }}-{{ option.position }}-{{ forloop.index0 }}"
+                          name="options[{{ option.name | escape }}]"
+                          value="{{ value | escape }}"
+                          {% if option.selected_value == value %}checked{% endif %}
+                          style="display: none;"
+                        >
+                        <label
+                          for="{{ ai_gen_id }}-{{ option.position }}-{{ forloop.index0 }}"
+                          class="ai-featured-product-variant-option-{{ ai_gen_id }} {% if option.selected_value == value %}selected{% endif %}"
+                        >
+                          {{ value }}
+                        </label>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endunless %}
+
+            <div class="ai-featured-product-quantity-wrapper-{{ ai_gen_id }}">
+              <label class="ai-featured-product-quantity-label-{{ ai_gen_id }}">Quantity</label>
+              <div class="ai-featured-product-quantity-{{ ai_gen_id }}">
+                <button type="button" class="ai-featured-product-quantity-button-{{ ai_gen_id }}" data-quantity-change="-1">-</button>
+                <input
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  class="ai-featured-product-quantity-input-{{ ai_gen_id }}"
+                >
+                <button type="button" class="ai-featured-product-quantity-button-{{ ai_gen_id }}" data-quantity-change="1">+</button>
+              </div>
+            </div>
+
+            {% if section.settings.show_subscription %}
+              <div class="ai-featured-product-subscription-{{ ai_gen_id }}">
+                <div class="ai-featured-product-subscription-title-{{ ai_gen_id }}">Purchase Options</div>
+                <div class="ai-featured-product-subscription-options-{{ ai_gen_id }}">
+                <div class="ai-featured-product-subscription-option-{{ ai_gen_id }}">
+                    <input
+                      type="radio"
+                      id="{{ ai_gen_id }}-purchase-onetime"
+                      name="selling_plan"
+                      value=""
+                      checked
+                      class="ai-featured-product-subscription-radio-{{ ai_gen_id }}"
+                    >
+                    <label for="{{ ai_gen_id }}-purchase-onetime" class="ai-featured-product-subscription-label-{{ ai_gen_id }}">
+                      One-time purchase
+                    </label>
+                  </div>
+                  <div class="ai-featured-product-subscription-option-{{ ai_gen_id }}">
+                    <input
+                      type="radio"
+                      id="{{ ai_gen_id }}-purchase-subscription"
+                      name="selling_plan"
+                      value="subscription"
+                      class="ai-featured-product-subscription-radio-{{ ai_gen_id }}"
+                    >
+                    <label for="{{ ai_gen_id }}-purchase-subscription" class="ai-featured-product-subscription-label-{{ ai_gen_id }}">
+                      Subscribe & Save 10%
+                    </label>
+                  </div></div>
+              </div>
+            {% endif %}
+
+            <div class="ai-featured-product-buttons-{{ ai_gen_id }}">
+              <button
+                type="submit"
+                name="add"
+                class="ai-featured-product-add-to-cart-{{ ai_gen_id }}"
+                {% unless product.available %}disabled{% endunless %}
+              >
+                {% if product.available %}
+                  Add to Cart
+                {% else %}
+                  Sold Out
+                {% endif %}
+              </button>
+              
+              {% if section.settings.show_buy_now and product.available %}
+                <button
+                  type="submit"
+                  name="add"
+                  class="ai-featured-product-buy-now-{{ ai_gen_id }}"
+                  formaction="/cart/add"
+                >
+                  Buy It Now
+                </button>
+              {% endif %}
+            </div>
+          {% endform %}
+        </div>
+      </div>
+    {% else %}
+      <div class="ai-featured-product-grid-{{ ai_gen_id }}">
+        <div class="ai-featured-product-image-wrapper-{{ ai_gen_id }}">
+          <div class="ai-featured-product-image-placeholder-{{ ai_gen_id }}">
+            {{ 'product-1' | placeholder_svg_tag }}
+          </div>
+        </div><div class="ai-featured-product-content-{{ ai_gen_id }}">
+          <h2 class="ai-featured-product-title-{{ ai_gen_id }}">Select a product to feature</h2><div class="ai-featured-product-description-{{ ai_gen_id }}">
+            Choose a product from the section settings to display here.
+          </div></div>
+      </div>
+    {% endif %}
+  </div>
+</featured-product-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class FeaturedProduct{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.setupVariantSelection();
+        this.setupQuantityButtons();
+        this.setupFormSubmission();
+      }
+
+      setupVariantSelection() {
+        const variantInputs = this.querySelectorAll('input[name^="options"]');
+        const variantLabels = this.querySelectorAll('.ai-featured-product-variant-option-{{ ai_gen_id }}');
+        
+        variantLabels.forEach(label => {
+          label.addEventListener('click', () => {
+            const input = this.querySelector(`#${label.getAttribute('for')}`);
+            if (input) {
+              input.checked = true;this.updateSelectedVariant(input);
+            }
+          });
+        });
+
+        variantInputs.forEach(input => {
+          input.addEventListener('change', () => {
+            this.updateSelectedVariant(input);
+          });
+        });
+      }
+
+      updateSelectedVariant(changedInput) {
+        const optionName = changedInput.name.replace('options[', '').replace(']', '');
+        const optionValue = changedInput.value;
+        
+        const labels = this.querySelectorAll(`input[name="options[${optionName}]"] + label`);
+        labels.forEach(label => {
+          label.classList.remove('selected');
+        });
+        
+        const selectedLabel = this.querySelector(`input[value="${optionValue}"][name="options[${optionName}]"] + label`);
+        if (selectedLabel) {
+          selectedLabel.classList.add('selected');
+        }
+
+        this.updateVariantId();
+      }
+
+      updateVariantId() {
+        const form = this.querySelector('form');
+        const formData = new FormData(form);
+        const options = {};
+        
+        for (let [key, value] of formData.entries()) {
+          if (key.startsWith('options[')) {
+            const optionName = key.replace('options[', '').replace(']', '');
+            options[optionName] = value;
+          }
+        }
+
+        const productData = window.productData || {};
+        if (productData.variants) {
+          const matchingVariant = productData.variants.find(variant => {
+            return variant.options.every((option, index) => {
+              const optionName = productData.options[index];
+              return options[optionName] === option;
+            });
+          });
+
+          if (matchingVariant) {
+            const variantIdInput = form.querySelector('input[name="id"]');
+            if (variantIdInput) {
+              variantIdInput.value = matchingVariant.id;
+            }
+
+            const priceElement = this.querySelector('.ai-featured-product-price-current-{{ ai_gen_id }}');
+            if (priceElement && matchingVariant.price) {
+              priceElement.textContent = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+              }).format(matchingVariant.price / 100);
+            }
+
+            const addToCartButton = this.querySelector('.ai-featured-product-add-to-cart-{{ ai_gen_id }}');
+            if (addToCartButton) {
+              if (matchingVariant.available) {
+                addToCartButton.disabled = false;
+                addToCartButton.textContent = 'Add to Cart';
+              } else {
+                addToCartButton.disabled = true;
+                addToCartButton.textContent = 'Sold Out';
+              }
+            }
+          }
+        }
+      }
+
+      setupQuantityButtons() {
+        const quantityButtons = this.querySelectorAll('.ai-featured-product-quantity-button-{{ ai_gen_id }}');
+        const quantityInput = this.querySelector('.ai-featured-product-quantity-input-{{ ai_gen_id }}');
+
+        quantityButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            const change = parseInt(button.getAttribute('data-quantity-change'));
+            const currentValue = parseInt(quantityInput.value);
+            const newValue = Math.max(1, currentValue + change);
+            quantityInput.value = newValue;});
+        });
+
+        quantityInput.addEventListener('change', () => {
+          const value = parseInt(quantityInput.value);
+          if (value < 1 || isNaN(value)) {
+            quantityInput.value = 1;
+          }
+        });
+      }
+
+      setupFormSubmission() {
+        const buyNowButton = this.querySelector('.ai-featured-product-buy-now-{{ ai_gen_id }}');
+        if (buyNowButton) {
+          buyNowButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            const form = this.querySelector('form');
+            const formData = new FormData(form);
+            fetch('/cart/add.js', {
+              method: 'POST',
+              body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+              window.location.href = '/checkout';
+            })
+            .catch(error => {
+              console.error('Error:', error);
+            });
+          });
+        }
+      }
+    }
+
+    customElements.define('featured-product-{{ ai_gen_id }}', FeaturedProduct{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Featured Product",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product"
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Featured product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show product description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subscription",
+      "label": "Show subscription options",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show buy now button",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Price size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Variants"
+    },
+    {
+      "type": "color",
+      "id": "variant_background_color",
+      "label": "Variant background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "variant_border_color",
+      "label": "Variant border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "variant_hover_color",
+      "label": "Variant hover color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "variant_selected_color",
+      "label": "Selected variant color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "variant_selected_text_color",
+      "label": "Selected variant text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "variant_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Variant border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Subscription"
+    },
+    {
+      "type": "color",
+      "id": "subscription_background_color",
+      "label": "Subscription background",
+      "default": "#f9f9f9"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Primary button color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Primary button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Primary button hover",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_color",
+      "label": "Secondary button color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_text_color",
+      "label": "Secondary button text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_border_color",
+      "label": "Secondary button border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_hover_color",
+      "label": "Secondary button hover",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Product"
+    }
+  ]
+}
+{% endschema %}

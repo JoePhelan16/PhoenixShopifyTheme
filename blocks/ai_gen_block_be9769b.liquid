@@ -1,0 +1,372 @@
+{% doc %}
+  @prompt
+    Add a divider transition svg that draws the user down the page. The top should be transparent and the bottom black so that it can act as a transition between the header section and the product section. It would be amazing if it somehow animated in an interesting way on scroll! Please ensure that it is always full width no matter what and has no padding on top or bottom, Can you include more animation/transition settings? like length and animation types? Also a control for both bottom and top color as well as opacity sittings for both. also the ability to flip the wave style?
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-divider-transition-{{ ai_gen_id }} {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+    overflow: hidden;
+    height: {{ block.settings.divider_height }}px;
+  }
+
+  .ai-divider-svg-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: block;
+    {% if block.settings.flip_wave %}
+      transform: scaleY(-1);
+    {% endif %}
+  }
+
+  .ai-divider-path-{{ ai_gen_id }} {
+    fill: url(#ai-divider-gradient-{{ ai_gen_id }});
+    transform-origin: center;
+    transition: transform {{ block.settings.animation_duration }}s {{ block.settings.animation_easing }};
+  }
+
+  .ai-divider-transition-{{ ai_gen_id }}.ai-animate .ai-divider-path-{{ ai_gen_id }} {
+    {% case block.settings.animation_type %}
+      {% when 'scale' %}
+        transform: scaleY({{ block.settings.animation_intensity }}) translateY(-5px);
+      {% when 'wave' %}
+        transform: scaleX({{ block.settings.animation_intensity }}) translateY(-3px);
+      {% when 'bounce' %}
+        transform: translateY(-{{ block.settings.animation_intensity | times: 10 }}px) scaleY(1.05);
+      {% when 'stretch' %}
+        transform: scaleY({{ block.settings.animation_intensity }}) scaleX(1.02);
+      {% when 'float' %}
+        transform: translateY(-{{ block.settings.animation_intensity | times: 8 }}px);
+      {% when 'pulse' %}
+        transform: scale({{ block.settings.animation_intensity }});
+      {% else %}
+        transform: scaleY({{ block.settings.animation_intensity }}) translateY(-5px);
+    {% endcase %}
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-divider-transition-{{ ai_gen_id }} {
+      height: {{ block.settings.divider_height | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<divider-transition-{{ ai_gen_id }}
+  class="ai-divider-transition-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <svg
+    class="ai-divider-svg-{{ ai_gen_id }}"
+    viewBox="0 0 1200 {{ block.settings.divider_height }}"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient
+        id="ai-divider-gradient-{{ ai_gen_id }}"
+        x1="0%"
+        y1="0%"
+        x2="0%"
+        y2="100%"
+      >
+        <stop offset="0%" style="stop-color:{{ block.settings.top_color }};stop-opacity:{{ block.settings.top_opacity | divided_by: 100.0 }}" />
+        <stop offset="100%" style="stop-color:{{ block.settings.bottom_color }};stop-opacity:{{ block.settings.bottom_opacity | divided_by: 100.0 }}" />
+      </linearGradient>
+    </defs>
+    
+    {% case block.settings.wave_style %}
+      {% when 'smooth' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 Q300,{{ block.settings.divider_height | times: 0.8 }} 600,{{ block.settings.divider_height | times: 0.4 }} T1200,{{ block.settings.divider_height | times: 0.6 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% when 'dramatic' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 C200,{{ block.settings.divider_height | times: 1.2 }} 400,{{ block.settings.divider_height | times: 0.2 }} 600,{{ block.settings.divider_height | times: 0.8 }} C800,{{ block.settings.divider_height | times: 1.4 }} 1000,{{ block.settings.divider_height | times: 0.1 }} 1200,{{ block.settings.divider_height | times: 0.7 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% when 'gentle' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,{{ block.settings.divider_height | times: 0.3 }} Q600,{{ block.settings.divider_height | times: 0.1 }} 1200,{{ block.settings.divider_height | times: 0.3 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% when 'angular' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 L400,{{ block.settings.divider_height | times: 0.6 }} L800,{{ block.settings.divider_height | times: 0.2 }} L1200,{{ block.settings.divider_height | times: 0.8 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% when 'curved' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,{{ block.settings.divider_height | times: 0.2 }} C300,{{ block.settings.divider_height | times: 0.9 }} 900,{{ block.settings.divider_height | times: 0.1 }} 1200,{{ block.settings.divider_height | times: 0.5 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% when 'zigzag' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,{{ block.settings.divider_height | times: 0.4 }} L200,{{ block.settings.divider_height | times: 0.1 }} L400,{{ block.settings.divider_height | times: 0.7 }} L600,{{ block.settings.divider_height | times: 0.2 }} L800,{{ block.settings.divider_height | times: 0.8 }} L1000,{{ block.settings.divider_height | times: 0.3 }} L1200,{{ block.settings.divider_height | times: 0.6 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+      {% else %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 Q300,{{ block.settings.divider_height | times: 0.8 }} 600,{{ block.settings.divider_height | times: 0.4 }} T1200,{{ block.settings.divider_height | times: 0.6 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+        />
+    {% endcase %}
+  </svg>
+</divider-transition-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class DividerTransition{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.observer = null;
+        this.isAnimating = false;
+        this.animationDuration = {{ block.settings.animation_duration | times: 1000 }};
+      }
+
+      connectedCallback() {
+        this.setupScrollAnimation();
+      }
+
+      disconnectedCallback() {
+        if (this.observer) {
+          this.observer.disconnect();
+        }
+      }
+
+      setupScrollAnimation() {
+        const options = {
+          root: null,
+          rootMargin: '-20% 0px -20% 0px',
+          threshold: [0, 0.25, 0.5, 0.75, 1]
+        };
+
+        this.observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio > 0.3) {
+              if (!this.isAnimating) {
+                this.triggerAnimation();
+              }
+            } else {
+              this.classList.remove('ai-animate');
+              this.isAnimating = false;
+            }
+          });
+        }, options);
+
+        this.observer.observe(this);
+      }
+
+      triggerAnimation() {
+        this.isAnimating = true;
+        this.classList.add('ai-animate');
+        
+        setTimeout(() => {
+          this.classList.remove('ai-animate');
+          this.isAnimating = false;
+        }, this.animationDuration);
+      }
+    }
+
+    customElements.define('divider-transition-{{ ai_gen_id }}', DividerTransition{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Divider Transition",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Wave Style"
+    },
+    {
+      "type": "select",
+      "id": "wave_style",
+      "label": "Wave style",
+      "options": [
+        {
+          "value": "smooth",
+          "label": "Smooth"
+        },
+        {
+          "value": "dramatic",
+          "label": "Dramatic"
+        },
+        {
+          "value": "gentle",
+          "label": "Gentle"
+        },
+        {
+          "value": "angular",
+          "label": "Angular"
+        },
+        {
+          "value": "curved",
+          "label": "Curved"
+        },
+        {
+          "value": "zigzag",
+          "label": "Zigzag"
+        }
+      ],
+      "default": "smooth"
+    },
+    {
+      "type": "checkbox",
+      "id": "flip_wave",
+      "label": "Flip wave vertically",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "divider_height",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Height",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "top_color",
+      "label": "Top color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "top_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Top opacity",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "bottom_color",
+      "label": "Bottom color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "bottom_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bottom opacity",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "label": "Animation type",
+      "options": [
+        {
+          "value": "scale",
+          "label": "Scale"
+        },
+        {
+          "value": "wave",
+          "label": "Wave"
+        },
+        {
+          "value": "bounce",
+          "label": "Bounce"
+        },
+        {
+          "value": "stretch",
+          "label": "Stretch"
+        },
+        {
+          "value": "float",
+          "label": "Float"
+        },
+        {
+          "value": "pulse",
+          "label": "Pulse"
+        }
+      ],
+      "default": "scale"
+    },
+    {
+      "type": "range",
+      "id": "animation_duration",
+      "min": 0.0,
+      "max": 2.0,
+      "step": 0.1,
+      "unit": "s",
+      "label": "Animation duration",
+      "default": 0.6
+    },
+    {
+      "type": "select",
+      "id": "animation_easing",
+      "label": "Animation easing",
+      "options": [
+        {
+          "value": "ease",
+          "label": "Ease"
+        },
+        {
+          "value": "ease-in",
+          "label": "Ease In"
+        },
+        {
+          "value": "ease-out",
+          "label": "Ease Out"
+        },
+        {
+          "value": "ease-in-out",
+          "label": "Ease In Out"
+        },
+        {
+          "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+          "label": "Smooth"
+        },
+        {
+          "value": "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+          "label": "Bounce"
+        }
+      ],
+      "default": "cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+    },
+    {
+      "type": "range",
+      "id": "animation_intensity",
+      "min": 0.0,
+      "max": 1.5,
+      "step": 0.1,
+      "label": "Animation intensity",
+      "default": 1.1
+    }
+  ],
+  "presets": [
+    {
+      "name": "Divider Transition"
+    }
+  ]
+}
+{% endschema %}

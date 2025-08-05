@@ -1,0 +1,821 @@
+{% doc %}
+  @prompt
+    Create an accordion-style contact form that is hidden by default and reveals when a header or button is clicked. The form should include standard contact fields like name, email, subject, and message, with smooth expand/collapse animation., Can you make this full-width and make it more unique and interesting, PLEASE MAKE ONE THAT IS FULL-WIDTH AND DOESN'T HAVE AN ICON
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-contact-accordion-{{ ai_gen_id }} {
+    width: 100%;
+    max-width: 100%;
+    background: linear-gradient(135deg, {{ block.settings.gradient_start }} 0%, {{ block.settings.gradient_end }} 100%);
+    border-radius: {{ block.settings.border_radius }}px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    position: relative;
+    margin: 0;}
+
+  .ai-contact-accordion-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3);
+    background-size: 400% 100%;
+    animation: ai-gradient-shift-{{ ai_gen_id }} 8s ease-in-out infinite;}
+
+  @keyframes ai-gradient-shift-{{ ai_gen_id }} {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .ai-contact-accordion__header-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: {{ block.settings.header_padding }}px;
+    background: rgba(255, 255, 255, {{ block.settings.header_opacity }});
+    backdrop-filter: blur(15px);
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    min-height: 80px;
+  }
+
+  .ai-contact-accordion__header-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.8s ease;
+  }
+
+  .ai-contact-accordion__header-{{ ai_gen_id }}:hover::before {
+    left: 100%;
+  }
+
+  .ai-contact-accordion__header-{{ ai_gen_id }}:hover {
+    background: rgba(255, 255, 255, {{ block.settings.header_opacity | plus: 0.15 }});
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .ai-contact-accordion__title-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-grow: 1;
+  }
+
+  .ai-contact-accordion__title-{{ ai_gen_id }} {
+    color: {{ block.settings.header_text_color }};
+    font-size: {{ block.settings.header_font_size }}px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, {{ block.settings.title_gradient_start }}, {{ block.settings.title_gradient_end }});
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;}
+
+  .ai-contact-accordion__subtitle-{{ ai_gen_id }} {
+    color: {{ block.settings.header_text_color }};
+    opacity: 0.9;
+    font-size: {{ block.settings.header_font_size | times: 0.6 }}px;
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-contact-accordion__expand-icon-{{ ai_gen_id }} {
+    width: 32px;
+    height: 32px;
+    color: {{ block.settings.header_text_color }};
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+    opacity: 0.8;
+  }
+
+  .ai-contact-accordion__expand-icon-{{ ai_gen_id }}.expanded {
+    transform: rotate(180deg) scale(1.2);
+    opacity: 1;
+  }
+
+  .ai-contact-accordion__content-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0 {{ block.settings.form_padding }}px;
+    background: rgba(255, 255, 255, {{ block.settings.form_opacity }});
+    backdrop-filter: blur(15px);
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  .ai-contact-accordion__content-{{ ai_gen_id }}.expanded {
+    max-height: 1200px;
+    padding: {{ block.settings.form_padding }}px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ai-contact-accordion__form-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap:32px;
+    margin-top: 16px;
+  }
+
+  .ai-contact-accordion__field-group-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+
+  .ai-contact-accordion__field-group-{{ ai_gen_id }}.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .ai-contact-accordion__label-{{ ai_gen_id }} {
+    color: {{ block.settings.label_color }};
+    font-size: {{ block.settings.label_font_size }}px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    position: relative;
+    padding-left: 20px;
+  }
+
+  .ai-contact-accordion__label-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 3px;
+    background: linear-gradient(90deg, {{ block.settings.accent_color_start }}, {{ block.settings.accent_color_end }});
+    border-radius: 2px;
+  }
+
+  .ai-contact-accordion__input-{{ ai_gen_id }},
+  .ai-contact-accordion__textarea-{{ ai_gen_id }} {
+    padding: 20px 24px;
+    border: 3px solid transparent;
+    border-radius: {{ block.settings.input_border_radius }}px;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, {{ block.settings.input_border_start }}, {{ block.settings.input_border_end }}) border-box;
+    color: {{ block.settings.input_text_color }};
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .ai-contact-accordion__input-{{ ai_gen_id }}:focus,
+  .ai-contact-accordion__textarea-{{ ai_gen_id }}:focus {
+    outline: none;
+    transform: translateY(-4px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, {{ block.settings.input_focus_start }}, {{ block.settings.input_focus_end }}) border-box;
+  }
+
+  .ai-contact-accordion__textarea-{{ ai_gen_id }} {
+    min-height: 160px;
+    resize: vertical;
+    font-family: inherit;}
+
+  .ai-contact-accordion__button-wrapper-{{ ai_gen_id }} {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .ai-contact-accordion__button-{{ ai_gen_id }} {
+    padding: 24px 60px;
+    background: linear-gradient(135deg, {{ block.settings.button_gradient_start }}, {{ block.settings.button_gradient_end }});
+    color: {{ block.settings.button_text_color }};
+    border: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    min-width: 200px;
+  }
+
+  .ai-contact-accordion__button-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.8s ease;
+  }
+
+  .ai-contact-accordion__button-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .ai-contact-accordion__button-{{ ai_gen_id }}:hover::before {
+    left: 100%;
+  }
+
+  .ai-contact-accordion__button-{{ ai_gen_id }}:active {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .ai-contact-accordion__message-{{ ai_gen_id }} {
+    padding: 20px 28px;
+    border-radius: 16px;
+    margin-top: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    grid-column: 1 / -1;
+    font-size: 16px;
+  }
+
+  .ai-contact-accordion__success-{{ ai_gen_id }} {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    border: 2px solid #c3e6cb;
+  }
+
+  .ai-contact-accordion__error-{{ ai_gen_id }} {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+    border: 2px solid #f5c6cb;
+  }
+
+  .ai-contact-accordion__floating-elements-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;overflow: hidden;
+    z-index: 1;
+  }
+
+  .ai-contact-accordion__floating-shape-{{ ai_gen_id }} {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    animation: ai-float-{{ ai_gen_id }} 8s ease-in-out infinite;
+  }
+
+  .ai-contact-accordion__floating-shape-{{ ai_gen_id }}:nth-child(1) {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    top: 15%;
+    right: 8%;
+    animation-delay: 0s;
+  }
+
+  .ai-contact-accordion__floating-shape-{{ ai_gen_id }}:nth-child(2) {
+    width: 60px;
+    height: 60px;
+    border-radius: 30%;
+    top: 70%;
+    right: 15%;
+    animation-delay: 3s;
+  }
+
+  .ai-contact-accordion__floating-shape-{{ ai_gen_id }}:nth-child(3) {
+    width: 80px;
+    height: 80px;
+    border-radius: 20%;
+    top: 45%;
+    left: 5%;
+    animation-delay: 6s;
+  }
+
+  .ai-contact-accordion__floating-shape-{{ ai_gen_id }}:nth-child(4) {
+    width: 120px;
+    height: 40px;
+    border-radius: 50px;
+    top: 25%;
+    left: 12%;
+    animation-delay: 2s;
+  }
+
+  @keyframes ai-float-{{ ai_gen_id }} {
+    0%, 100% { 
+      transform: translateY(0px) rotate(0deg) scale(1);opacity: 0.3;
+    }
+    50% { 
+      transform: translateY(-30px) rotate(180deg) scale(1.1); 
+      opacity: 0.6;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-contact-accordion__form-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .ai-contact-accordion__header-{{ ai_gen_id }} {
+      padding: {{ block.settings.header_padding | times: 0.7 }}px;min-height: 60px;
+    }
+
+    .ai-contact-accordion__content-{{ ai_gen_id }}.expanded {
+      padding: {{ block.settings.form_padding | times: 0.7 }}px;
+    }
+
+    .ai-contact-accordion__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.header_font_size | times: 0.8 }}px;
+    }
+
+    .ai-contact-accordion__button-{{ ai_gen_id }} {
+      padding: 20px 40px;
+      font-size: 16px;
+      min-width: 160px;
+    }
+
+    .ai-contact-accordion__floating-shape-{{ ai_gen_id }} {
+      display: none;
+    }
+  }
+{% endstyle %}<contact-accordion-{{ ai_gen_id }}
+  class="ai-contact-accordion-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-contact-accordion__floating-elements-{{ ai_gen_id }}">
+    <div class="ai-contact-accordion__floating-shape-{{ ai_gen_id }}"></div>
+    <div class="ai-contact-accordion__floating-shape-{{ ai_gen_id }}"></div>
+    <div class="ai-contact-accordion__floating-shape-{{ ai_gen_id }}"></div>
+    <div class="ai-contact-accordion__floating-shape-{{ ai_gen_id }}"></div>
+  </div>
+
+  <button
+    class="ai-contact-accordion__header-{{ ai_gen_id }}"
+    aria-expanded="false"
+    aria-controls="ai-contact-accordion-content-{{ ai_gen_id }}"
+  >
+    <div class="ai-contact-accordion__title-wrapper-{{ ai_gen_id }}">
+      <h3 class="ai-contact-accordion__title-{{ ai_gen_id }}">{{ block.settings.header_title }}</h3>
+      <p class="ai-contact-accordion__subtitle-{{ ai_gen_id }}">{{ block.settings.header_subtitle }}</p>
+    </div>
+    <svg
+      class="ai-contact-accordion__expand-icon-{{ ai_gen_id }}"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="6,9 12,15 18,9"></polyline>
+    </svg>
+  </button>
+
+  <div
+    id="ai-contact-accordion-content-{{ ai_gen_id }}"
+    class="ai-contact-accordion__content-{{ ai_gen_id }}"
+  >
+    {%- form 'contact' -%}
+      <div class="ai-contact-accordion__form-{{ ai_gen_id }}"><div class="ai-contact-accordion__field-group-{{ ai_gen_id }}">
+          <label
+            for="ai-contact-name-{{ ai_gen_id }}"
+            class="ai-contact-accordion__label-{{ ai_gen_id }}"
+          >
+            Full Name *
+          </label>
+          <input
+            type="text"
+            id="ai-contact-name-{{ ai_gen_id }}"
+            name="contact[name]"
+            class="ai-contact-accordion__input-{{ ai_gen_id }}"
+            value="{{ form.name }}"
+            required
+            placeholder="Enter your full name"
+          >
+        </div>
+
+        <div class="ai-contact-accordion__field-group-{{ ai_gen_id }}">
+          <label
+            for="ai-contact-email-{{ ai_gen_id }}"
+            class="ai-contact-accordion__label-{{ ai_gen_id }}"
+          >
+            Email Address *
+          </label>
+          <input
+            type="email"
+            id="ai-contact-email-{{ ai_gen_id }}"
+            name="contact[email]"
+            class="ai-contact-accordion__input-{{ ai_gen_id }}"
+            value="{{ form.email }}"
+            required
+            autocomplete="email"
+            placeholder="your.email@example.com"
+          >
+        </div>
+
+        <div class="ai-contact-accordion__field-group-{{ ai_gen_id }} full-width">
+          <label
+            for="ai-contact-subject-{{ ai_gen_id }}"
+            class="ai-contact-accordion__label-{{ ai_gen_id }}"
+          >
+            Subject *
+          </label>
+          <input
+            type="text"
+            id="ai-contact-subject-{{ ai_gen_id }}"
+            name="contact[subject]"
+            class="ai-contact-accordion__input-{{ ai_gen_id }}"
+            value="{{ form.subject }}"
+            required
+            placeholder="What would you like to discuss?"
+          >
+        </div>
+
+        <div class="ai-contact-accordion__field-group-{{ ai_gen_id }} full-width">
+          <label
+            for="ai-contact-message-{{ ai_gen_id }}"
+            class="ai-contact-accordion__label-{{ ai_gen_id }}"
+          >
+            Your Message *
+          </label>
+          <textarea
+            id="ai-contact-message-{{ ai_gen_id }}"
+            name="contact[body]"
+            class="ai-contact-accordion__textarea-{{ ai_gen_id }}"
+            required
+            placeholder="Tell us more about your inquiry. We'd love to hear from you!">{{ form.body }}</textarea>
+        </div>
+
+        <div class="ai-contact-accordion__button-wrapper-{{ ai_gen_id }}">
+          <button
+            type="submit"
+            class="ai-contact-accordion__button-{{ ai_gen_id }}"
+          >
+            {{ block.settings.submit_button_text }}
+          </button>
+        </div>
+
+        {%- if form.posted_successfully? -%}
+          <div class="ai-contact-accordion__message-{{ ai_gen_id }} ai-contact-accordion__success-{{ ai_gen_id }}">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20,6 9,17 4,12"></polyline>
+            </svg>
+            {{ block.settings.success_message }}
+          </div>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="ai-contact-accordion__message-{{ ai_gen_id }} ai-contact-accordion__error-{{ ai_gen_id }}">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endform -%}
+  </div>
+</contact-accordion-{{ ai_gen_id }}><script>
+  (function() {
+    class ContactAccordion{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.header = this.querySelector('.ai-contact-accordion__header-{{ ai_gen_id }}');
+        this.content = this.querySelector('.ai-contact-accordion__content-{{ ai_gen_id }}');
+        this.expandIcon = this.querySelector('.ai-contact-accordion__expand-icon-{{ ai_gen_id }}');
+        this.isExpanded = false;
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.header.addEventListener('click', () => {
+          this.toggle();
+        });
+
+        this.header.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.toggle();
+          }
+        });
+      }
+
+      toggle() {
+        this.isExpanded = !this.isExpanded;
+        
+        if (this.isExpanded) {
+          this.expand();
+        } else {
+          this.collapse();
+        }
+      }
+
+      expand() {
+        this.content.classList.add('expanded');
+        this.expandIcon.classList.add('expanded');
+        this.header.setAttribute('aria-expanded', 'true');
+      }
+
+      collapse() {
+        this.content.classList.remove('expanded');
+        this.expandIcon.classList.remove('expanded');
+        this.header.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    customElements.define('contact-accordion-{{ ai_gen_id }}', ContactAccordion{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Contact Accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "header_title",
+      "label": "Header title",
+      "default": "Get In Touch"
+    },
+    {
+      "type": "text",
+      "id": "header_subtitle",
+      "label": "Header subtitle",
+      "default": "We'd love to hear from you - let's start a conversation"
+    },
+    {
+      "type": "text",
+      "id": "submit_button_text",
+      "label": "Submit button text",
+      "default": "Send Message"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you for your message! We'll get back to you soon."
+    },
+    {
+      "type": "header",
+      "content": "Background Gradient"
+    },
+    {
+      "type": "color",
+      "id": "gradient_start",
+      "label": "Gradient start color",
+      "default": "#667eea"
+    },
+    {
+      "type": "color",
+      "id": "gradient_end",
+      "label": "Gradient end color",
+      "default": "#764ba2"
+    },
+    {
+      "type": "header",
+      "content": "Header Style"
+    },
+    {
+      "type": "range",
+      "id": "header_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Header background opacity",
+      "default": 0.2
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Header text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_gradient_start",
+      "label": "Title gradient start",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_gradient_end",
+      "label": "Title gradient end",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "range",
+      "id": "header_font_size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Header font size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "header_padding",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Header padding",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Form Style"
+    },
+    {
+      "type": "range",
+      "id": "form_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Form background opacity",
+      "default": 0.9
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "form_padding",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Form padding",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Form Fields"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label color",
+      "default": "#2d3748"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_start",
+      "label": "Accent start color",
+      "default": "#667eea"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_end",
+      "label": "Accent end color",
+      "default": "#764ba2"
+    },
+    {
+      "type": "range",
+      "id": "label_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Label font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Input text color",
+      "default": "#2d3748"
+    },
+    {
+      "type": "color",
+      "id": "input_border_start",
+      "label": "Input border start color",
+      "default": "#e2e8f0"
+    },
+    {
+      "type": "color",
+      "id": "input_border_end",
+      "label": "Input border end color",
+      "default": "#cbd5e0"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_start",
+      "label": "Input focus start color",
+      "default": "#667eea"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_end",
+      "label": "Input focus end color",
+      "default": "#764ba2"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Input border radius",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Submit Button"
+    },
+    {
+      "type": "color",
+      "id": "button_gradient_start",
+      "label": "Button gradient start",
+      "default": "#667eea"
+    },
+    {
+      "type": "color",
+      "id": "button_gradient_end",
+      "label": "Button gradient end",
+      "default": "#764ba2"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Accordion"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,362 @@
+{% doc %}
+  @prompt
+    Add a divider transition svg that draws the user down the page. The top should be transparent and the bottom black so that it can act as a transition between the header section and the product section. It would be amazing if it somehow animated in an interesting way on scroll!
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-divider-transition-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: {{ block.settings.divider_height }}px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .ai-divider-svg-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .ai-divider-path-{{ ai_gen_id }} {
+    fill: {{ block.settings.bottom_color }};
+    transform-origin: center;
+    transition: transform 0.3s ease-out;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-divider-transition-{{ ai_gen_id }} {
+      height: {{ block.settings.divider_height | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<scroll-divider-{{ ai_gen_id }}
+  class="ai-divider-transition-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <svg
+    class="ai-divider-svg-{{ ai_gen_id }}"
+    viewBox="0 0 1200 {{ block.settings.divider_height }}"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient id="ai-divider-gradient-{{ ai_gen_id }}" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:{{ block.settings.top_color }};stop-opacity:0" />
+        <stop offset="100%" style="stop-color:{{ block.settings.bottom_color }};stop-opacity:1" />
+      </linearGradient>
+    </defs>
+    
+    {% case block.settings.divider_style %}
+      {% when 'wave' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 Q300,{{ block.settings.curve_intensity }} 600,{{ block.settings.curve_intensity | divided_by: 2 }} T1200,{{ block.settings.curve_intensity }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+          fill="url(#ai-divider-gradient-{{ ai_gen_id }})"
+        />
+      {% when 'zigzag' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 L150,{{ block.settings.curve_intensity }} L300,0 L450,{{ block.settings.curve_intensity }} L600,0 L750,{{ block.settings.curve_intensity }} L900,0 L1050,{{ block.settings.curve_intensity }} L1200,0 L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+          fill="url(#ai-divider-gradient-{{ ai_gen_id }})"
+        />
+      {% when 'curved' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 C400,{{ block.settings.curve_intensity }} 800,{{ block.settings.curve_intensity }} 1200,0 L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+          fill="url(#ai-divider-gradient-{{ ai_gen_id }})"
+        />
+      {% when 'mountains' %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,{{ block.settings.curve_intensity }} L200,0 L400,{{ block.settings.curve_intensity | times: 0.7 }} L600,0 L800,{{ block.settings.curve_intensity | times: 0.5 }} L1000,0 L1200,{{ block.settings.curve_intensity | times: 0.3 }} L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+          fill="url(#ai-divider-gradient-{{ ai_gen_id }})"
+        />
+      {% else %}
+        <path
+          class="ai-divider-path-{{ ai_gen_id }}"
+          d="M0,0 Q600,{{ block.settings.curve_intensity }} 1200,0 L1200,{{ block.settings.divider_height }} L0,{{ block.settings.divider_height }} Z"
+          fill="url(#ai-divider-gradient-{{ ai_gen_id }})"
+        />
+    {% endcase %}
+  </svg>
+</scroll-divider-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ScrollDivider{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.path = null;
+        this.observer = null;
+        this.animationId = null;
+        this.isAnimating = false;
+      }
+
+      connectedCallback() {
+        this.path = this.querySelector('.ai-divider-path-{{ ai_gen_id }}');
+        this.setupScrollAnimation();
+        this.setupIntersectionObserver();
+      }
+
+      disconnectedCallback() {
+        if (this.observer) {
+          this.observer.disconnect();
+        }
+        if (this.animationId) {
+          cancelAnimationFrame(this.animationId);
+        }
+        window.removeEventListener('scroll', this.handleScroll);
+      }
+
+      setupIntersectionObserver() {
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !this.isAnimating) {
+                this.startAnimation();
+              }
+            });
+          },
+          {
+            threshold: 0.3,
+            rootMargin: '0px 0px -10% 0px'
+          }
+        );
+
+        this.observer.observe(this);
+      }
+
+      startAnimation() {
+        this.isAnimating = true;
+        const duration = {{ block.settings.animation_duration }};
+        const startTime = performance.now();
+        
+        const animate = (currentTime) => {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          
+          const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+          
+          {% case block.settings.animation_type %}
+            {% when 'scale' %}
+              const scale = 0.8 + (easeOutCubic * 0.2);
+              this.path.style.transform = `scaleY(${scale})`;
+            {% when 'slide' %}
+              const translateY = (1 - easeOutCubic) * 50;
+              this.path.style.transform = `translateY(${translateY}px)`;
+            {% when 'fade' %}
+              const opacity = easeOutCubic;
+              this.path.style.opacity = opacity;
+            {% when 'wave' %}
+              const wave = Math.sin(easeOutCubic * Math.PI * 2) * 10;
+              this.path.style.transform = `translateY(${wave}px)`;
+            {% else %}
+              const scale = 0.9 + (easeOutCubic * 0.1);
+              this.path.style.transform = `scaleX(${scale})`;
+          {% endcase %}
+          
+          if (progress < 1) {
+            this.animationId = requestAnimationFrame(animate);
+          } else {
+            this.isAnimating = false;
+            this.path.style.transform = '';
+            this.path.style.opacity = '';
+          }
+        };
+        
+        this.animationId = requestAnimationFrame(animate);
+      }
+
+      setupScrollAnimation() {
+        if (!{{ block.settings.scroll_animation }}) return;
+        
+        this.handleScroll = () => {
+          if (this.isAnimating) return;
+          
+          const rect = this.getBoundingClientRect();
+          const windowHeight = window.innerHeight;
+          const elementTop = rect.top;
+          const elementHeight = rect.height;
+          
+          if (elementTop < windowHeight && elementTop + elementHeight > 0) {
+            const scrollProgress = Math.max(0, Math.min(1, (windowHeight - elementTop) / (windowHeight + elementHeight)));
+            
+            {% case block.settings.scroll_effect %}
+              {% when 'parallax' %}
+                const parallaxOffset = (scrollProgress - 0.5) * 30;
+                this.path.style.transform = `translateY(${parallaxOffset}px)`;
+              {% when 'scale' %}
+                const scale = 0.95 + (scrollProgress * 0.05);
+                this.path.style.transform = `scale(${scale})`;
+              {% when 'skew' %}
+                const skew = (scrollProgress - 0.5) * 5;
+                this.path.style.transform = `skewX(${skew}deg)`;
+              {% else %}
+                const rotate = (scrollProgress - 0.5) * 2;
+                this.path.style.transform = `rotate(${rotate}deg)`;
+            {% endcase %}
+          }
+        };
+        
+        window.addEventListener('scroll', this.handleScroll, { passive: true });
+      }
+    }
+
+    customElements.define('scroll-divider-{{ ai_gen_id }}', ScrollDivider{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Scroll Divider Transition",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Divider Style"
+    },
+    {
+      "type": "select",
+      "id": "divider_style",
+      "label": "Divider shape",
+      "options": [
+        {
+          "value": "smooth",
+          "label": "Smooth curve"
+        },
+        {
+          "value": "wave",
+          "label": "Wave"
+        },
+        {
+          "value": "curved",
+          "label": "Curved"
+        },
+        {
+          "value": "zigzag",
+          "label": "Zigzag"
+        },
+        {
+          "value": "mountains",
+          "label": "Mountains"
+        }
+      ],
+      "default": "smooth"
+    },
+    {
+      "type": "range",
+      "id": "divider_height",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Divider height",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "curve_intensity",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Curve intensity",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "top_color",
+      "label": "Top color",
+      "default": "rgba(0,0,0,0)"
+    },
+    {
+      "type": "color",
+      "id": "bottom_color",
+      "label": "Bottom color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Animation Settings"
+    },
+    {
+      "type": "select",
+      "id": "animation_type",
+      "label": "Entry animation",
+      "options": [
+        {
+          "value": "scale",
+          "label": "Scale up"
+        },
+        {
+          "value": "slide",
+          "label": "Slide up"
+        },
+        {
+          "value": "fade",
+          "label": "Fade in"
+        },
+        {
+          "value": "wave",
+          "label": "Wave motion"
+        },
+        {
+          "value": "stretch",
+          "label": "Stretch"
+        }
+      ],
+      "default": "scale"
+    },
+    {
+      "type": "range",
+      "id": "animation_duration",
+      "min": 0,
+      "max": 3000,
+      "step": 100,
+      "unit": "ms",
+      "label": "Animation duration",
+      "default": 1000
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll_animation",
+      "label": "Enable scroll animation",
+      "default": true
+    },
+    
+    {
+      "type": "select",
+      "id": "scroll_effect",
+      "label": "Scroll effect",
+      "options": [
+        {
+          "value": "parallax",
+          "label": "Parallax"
+        },
+        {
+          "value": "scale",
+          "label": "Scale"
+        },
+        {
+          "value": "rotate",
+          "label": "Rotate"
+        },
+        {
+          "value": "skew",
+          "label": "Skew"
+        }
+      ],
+      "default": "parallax"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scroll Divider Transition"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,700 @@
+{% doc %}
+  @prompt
+    Can you create a video carousel section with up to 7 videos can be put in it and scrolled through. please make sure to include navigational arrows and position (1/7) indicators, Can I host videos using URL?, Can you make sure the video is fills the whole section? Also place the indicator dot/indictor number below and outside the frame of the video and make sure the arrows are as minimal as possible
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-video-carousel-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    background-color: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-video-carousel__container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: {{ block.settings.video_height }}px;
+    overflow: hidden;
+  }
+
+  .ai-video-carousel__track-{{ ai_gen_id }} {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease;
+  }
+
+  .ai-video-carousel__slide-{{ ai_gen_id }} {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .ai-video-carousel__video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-video-carousel__iframe-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  .ai-video-carousel__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 18px;
+  }
+
+  .ai-video-carousel__placeholder-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+    opacity: 0.5;
+  }
+
+  .ai-video-carousel__controls-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 2;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    color: {{ block.settings.arrow_color }};
+    opacity: {{ block.settings.arrow_opacity | divided_by: 100.0 }};
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-video-carousel__controls-{{ ai_gen_id }}:hover {
+    opacity: 1;
+  }
+
+  .ai-video-carousel__controls-{{ ai_gen_id }}:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
+  .ai-video-carousel__controls--prev-{{ ai_gen_id }} {
+    left: 16px;
+  }
+
+  .ai-video-carousel__controls--next-{{ ai_gen_id }} {
+    right: 16px;
+  }
+
+  .ai-video-carousel__controls-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+  }
+
+  .ai-video-carousel__navigation-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 0;
+    background-color: {{ block.settings.navigation_background_color }};
+  }
+
+  .ai-video-carousel__indicators-{{ ai_gen_id }} {
+    background-color: {{ block.settings.indicator_background_color }};
+    color: {{ block.settings.indicator_text_color }};
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid {{ block.settings.indicator_border_color }};
+  }
+
+  .ai-video-carousel__dots-{{ ai_gen_id }} {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ai-video-carousel__dot-{{ ai_gen_id }} {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: {{ block.settings.dot_color }};
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0.4;
+  }
+
+  .ai-video-carousel__dot-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.dot_active_color }};
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-video-carousel__container-{{ ai_gen_id }} {
+      height: {{ block.settings.video_height_mobile }}px;
+    }
+
+    .ai-video-carousel__controls-{{ ai_gen_id }} {
+      width: 20px;
+      height: 20px;
+    }
+
+    .ai-video-carousel__controls--prev-{{ ai_gen_id }} {
+      left: 8px;
+    }
+
+    .ai-video-carousel__controls--next-{{ ai_gen_id }} {
+      right: 8px;
+    }
+
+    .ai-video-carousel__navigation-{{ ai_gen_id }} {
+      padding: 12px 0;
+      gap: 12px;
+    }
+
+    .ai-video-carousel__indicators-{{ ai_gen_id }} {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+  }
+{% endstyle %}
+
+<video-carousel-{{ ai_gen_id }}
+  class="ai-video-carousel-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-video-carousel__container-{{ ai_gen_id }}">
+    <div class="ai-video-carousel__track-{{ ai_gen_id }}">
+      {% liquid
+        assign video_count = 0
+        for i in (1..7)
+          assign shopify_video_key = 'shopify_video_' | append: i
+          assign external_video_key = 'external_video_' | append: i
+          if block.settings[shopify_video_key] != blank or block.settings[external_video_key] != blank
+            assign video_count = video_count | plus: 1
+          endif
+        endfor
+      %}
+
+      {% for i in (1..7) %}
+        {% liquid
+          assign shopify_video_key = 'shopify_video_' | append: i
+          assign external_video_key = 'external_video_' | append: i
+          assign shopify_video = block.settings[shopify_video_key]
+          assign external_video = block.settings[external_video_key]
+        %}
+
+        {% if shopify_video != blank or external_video != blank %}
+          <div class="ai-video-carousel__slide-{{ ai_gen_id }}" data-slide="{{ forloop.index0 }}">
+            {% if shopify_video != blank %}
+              {% if shopify_video.media_type == 'video' %}
+                <video
+                  class="ai-video-carousel__video-{{ ai_gen_id }}"
+                  {% if block.settings.autoplay %}autoplay{% endif %}
+                  {% if block.settings.muted %}muted{% endif %}
+                  {% if block.settings.loop %}loop{% endif %}
+                  {% if block.settings.controls %}controls{% endif %}
+                  preload="metadata"
+                  playsinline
+                >
+                  <source src="{{ shopify_video.sources[0].url }}" type="{{ shopify_video.sources[0].mime_type }}">
+                </video>
+              {% endif %}
+            {% elsif external_video != blank %}
+              {% liquid
+                assign video_url = external_video
+                assign is_youtube = false
+                assign is_vimeo = false
+                assign youtube_id = ''
+                assign vimeo_id = ''
+
+                if video_url contains 'youtube.com/watch?v=' or video_url contains 'youtu.be/'
+                  assign is_youtube = true
+                  if video_url contains 'youtube.com/watch?v='
+                    assign youtube_id = video_url | split: 'v=' | last | split: '&' | first
+                  elsif video_url contains 'youtu.be/'
+                    assign youtube_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                  endif
+                elsif video_url contains 'vimeo.com/'
+                  assign is_vimeo = true
+                  assign vimeo_id = video_url | split: 'vimeo.com/' | last | split: '?' | first
+                endif
+              %}
+
+              {% if is_youtube %}
+                <iframe
+                  class="ai-video-carousel__iframe-{{ ai_gen_id }}"
+                  src="https://www.youtube.com/embed/{{ youtube_id }}?{% if block.settings.autoplay %}autoplay=1&{% endif %}{% if block.settings.muted %}mute=1&{% endif %}{% if block.settings.loop %}loop=1&playlist={{ youtube_id }}&{% endif %}{% unless block.settings.controls %}controls=0&{% endunless %}rel=0&modestbranding=1"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              {% elsif is_vimeo %}
+                <iframe
+                  class="ai-video-carousel__iframe-{{ ai_gen_id }}"
+                  src="https://player.vimeo.com/video/{{ vimeo_id }}?{% if block.settings.autoplay %}autoplay=1&{% endif %}{% if block.settings.muted %}muted=1&{% endif %}{% if block.settings.loop %}loop=1&{% endif %}{% unless block.settings.controls %}controls=0&{% endunless %}title=0&byline=0&portrait=0"
+                  allow="autoplay; fullscreen; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              {% else %}
+                <video
+                  class="ai-video-carousel__video-{{ ai_gen_id }}"
+                  {% if block.settings.autoplay %}autoplay{% endif %}
+                  {% if block.settings.muted %}muted{% endif %}
+                  {% if block.settings.loop %}loop{% endif %}
+                  {% if block.settings.controls %}controls{% endif %}
+                  preload="metadata"
+                  playsinline
+                >
+                  <source src="{{ external_video }}" type="video/mp4">
+                </video>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if video_count == 0 %}
+        {% for i in (1..3) %}
+          <div class="ai-video-carousel__slide-{{ ai_gen_id }}" data-slide="{{ forloop.index0 }}">
+            <div class="ai-video-carousel__placeholder-{{ ai_gen_id }}">
+              {{ 'image' | placeholder_svg_tag }}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if video_count > 1 or video_count == 0 %}
+      <button
+        class="ai-video-carousel__controls-{{ ai_gen_id }} ai-video-carousel__controls--prev-{{ ai_gen_id }}"
+        aria-label="Previous video"
+        data-direction="prev"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+
+      <button
+        class="ai-video-carousel__controls-{{ ai_gen_id }} ai-video-carousel__controls--next-{{ ai_gen_id }}"
+        aria-label="Next video"
+        data-direction="next"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/>
+        </svg>
+      </button>
+    {% endif %}
+  </div>
+
+  {% if video_count > 1 or video_count == 0 %}
+    <div class="ai-video-carousel__navigation-{{ ai_gen_id }}">
+      {% if block.settings.show_position_indicator %}
+        <div class="ai-video-carousel__indicators-{{ ai_gen_id }}">
+          <span class="ai-video-carousel__current-{{ ai_gen_id }}">1</span>
+          /
+          <span class="ai-video-carousel__total-{{ ai_gen_id }}">{{ video_count | default: 3 }}</span>
+        </div>
+      {% endif %}
+
+      {% if block.settings.show_dots %}
+        <div class="ai-video-carousel__dots-{{ ai_gen_id }}">
+          {% assign total_videos = video_count | default: 3 %}
+          {% for i in (1..total_videos) %}
+            <button
+              class="ai-video-carousel__dot-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}"
+              aria-label="Go to video {{ forloop.index }}"
+              data-slide="{{ forloop.index0 }}"
+            ></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</video-carousel-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class VideoCarousel{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentSlide = 0;
+        this.totalSlides = 0;
+      }
+
+      connectedCallback() {
+        this.track = this.querySelector('.ai-video-carousel__track-{{ ai_gen_id }}');
+        this.slides = this.querySelectorAll('.ai-video-carousel__slide-{{ ai_gen_id }}');
+        this.prevButton = this.querySelector('.ai-video-carousel__controls--prev-{{ ai_gen_id }}');
+        this.nextButton = this.querySelector('.ai-video-carousel__controls--next-{{ ai_gen_id }}');
+        this.currentIndicator = this.querySelector('.ai-video-carousel__current-{{ ai_gen_id }}');
+        this.totalIndicator = this.querySelector('.ai-video-carousel__total-{{ ai_gen_id }}');
+        this.dots = this.querySelectorAll('.ai-video-carousel__dot-{{ ai_gen_id }}');
+
+        this.totalSlides = this.slides.length;
+
+        if (this.totalSlides <= 1) return;
+
+        this.setupEventListeners();
+        this.updateCarousel();
+      }
+
+      setupEventListeners() {
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => this.goToPrevSlide());
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => this.goToNextSlide());
+        }
+
+        this.dots.forEach((dot, index) => {
+          dot.addEventListener('click', () => this.goToSlide(index));
+        });
+
+        let startX = 0;
+        let endX = 0;
+
+        this.track.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+        });
+
+        this.track.addEventListener('touchend', (e) => {
+          endX = e.changedTouches[0].clientX;
+          this.handleSwipe(startX, endX);
+        });
+
+        this.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') {
+            this.goToPrevSlide();
+          } else if (e.key === 'ArrowRight') {
+            this.goToNextSlide();
+          }
+        });
+      }
+
+      handleSwipe(startX, endX) {
+        const threshold = 50;
+        const diff = startX - endX;
+
+        if (Math.abs(diff) > threshold) {
+          if (diff > 0) {
+            this.goToNextSlide();
+          } else {
+            this.goToPrevSlide();
+          }
+        }
+      }
+
+      goToPrevSlide() {
+        this.currentSlide = this.currentSlide === 0 ? this.totalSlides - 1 : this.currentSlide - 1;
+        this.updateCarousel();
+      }
+
+      goToNextSlide() {
+        this.currentSlide = this.currentSlide === this.totalSlides - 1 ? 0 : this.currentSlide + 1;
+        this.updateCarousel();
+      }
+
+      goToSlide(index) {
+        this.currentSlide = index;
+        this.updateCarousel();
+      }
+
+      updateCarousel() {
+        const translateX = -this.currentSlide * 100;
+        this.track.style.transform = `translateX(${translateX}%)`;
+
+        if (this.currentIndicator) {
+          this.currentIndicator.textContent = this.currentSlide + 1;
+        }
+
+        this.dots.forEach((dot, index) => {
+          dot.classList.toggle('active', index === this.currentSlide);
+        });
+
+        this.pauseAllVideos();
+        this.playCurrentVideo();
+      }
+
+      pauseAllVideos() {
+        const videos = this.querySelectorAll('video');
+        videos.forEach(video => {
+          video.pause();
+        });
+      }
+
+      playCurrentVideo() {
+        const currentSlide = this.slides[this.currentSlide];
+        const video = currentSlide.querySelector('video');
+        if (video && {{ block.settings.autoplay | json }}) {
+          video.play().catch(() => {});
+        }
+      }
+    }
+
+    customElements.define('video-carousel-{{ ai_gen_id }}', VideoCarousel{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video Carousel",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Shopify Videos"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_1",
+      "label": "Shopify Video 1"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_2",
+      "label": "Shopify Video 2"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_3",
+      "label": "Shopify Video 3"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_4",
+      "label": "Shopify Video 4"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_5",
+      "label": "Shopify Video 5"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_6",
+      "label": "Shopify Video 6"
+    },
+    {
+      "type": "video",
+      "id": "shopify_video_7",
+      "label": "Shopify Video 7"
+    },
+    {
+      "type": "header",
+      "content": "External Video URLs"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add YouTube, Vimeo, or direct video file URLs. These will be used if no Shopify video is selected for the corresponding slot."
+    },
+    {
+      "type": "url",
+      "id": "external_video_1",
+      "label": "External Video URL 1"
+    },
+    {
+      "type": "url",
+      "id": "external_video_2",
+      "label": "External Video URL 2"
+    },
+    {
+      "type": "url",
+      "id": "external_video_3",
+      "label": "External Video URL 3"
+    },
+    {
+      "type": "url",
+      "id": "external_video_4",
+      "label": "External Video URL 4"
+    },
+    {
+      "type": "url",
+      "id": "external_video_5",
+      "label": "External Video URL 5"
+    },
+    {
+      "type": "url",
+      "id": "external_video_6",
+      "label": "External Video URL 6"
+    },
+    {
+      "type": "url",
+      "id": "external_video_7",
+      "label": "External Video URL 7"
+    },
+    {
+      "type": "header",
+      "content": "Video Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay videos",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "muted",
+      "label": "Mute videos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop videos",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "controls",
+      "label": "Show video controls",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "video_height",
+      "min": 200,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Video height (desktop)",
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "video_height_mobile",
+      "min": 150,
+      "max": 600,
+      "step": 25,
+      "unit": "px",
+      "label": "Video height (mobile)",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Navigation Arrows"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "arrow_opacity",
+      "min": 10,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "label": "Arrow opacity",
+      "default": 70
+    },
+    {
+      "type": "header",
+      "content": "Navigation Area"
+    },
+    {
+      "type": "color",
+      "id": "navigation_background_color",
+      "label": "Navigation background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_position_indicator",
+      "label": "Show position indicator",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dot navigation",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Position Indicator"
+    },
+    {
+      "type": "color",
+      "id": "indicator_background_color",
+      "label": "Indicator background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "indicator_text_color",
+      "label": "Indicator text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "indicator_border_color",
+      "label": "Indicator border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Dot Navigation"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Dot color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video Carousel"
+    }
+  ]
+}
+{% endschema %}

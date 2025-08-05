@@ -1,0 +1,2313 @@
+{% doc %}
+  @prompt
+    Build a highly customizable "Subscription Product Feature" section for the Shopify Horizon theme with the following specifications:
+    
+    Layout:
+    
+    Responsive 50/50 split on desktop:
+    
+    Left side: Product image with optimized responsiveness.
+    
+    Right side: Product details including:
+    
+    Product title (styled according to theme typography).
+    
+    Price display (dynamic, adjusts for variants and sale pricing).
+    
+    Product description (with proper spacing and readability).
+    
+    Variant selection options (styled dropdowns or swatches according to theme guidelines).
+    
+    Quantity selector (consistent styling with the Horizon theme).
+    
+    Shopify Subscription widget integration.
+    
+    Prominent "Add to Cart" button matching the theme's primary action button style.
+    
+    Section Settings (Shopify Theme Customizer):
+    
+    Product picker allowing merchants to select the featured product.
+    
+    Option to enable/disable specific elements individually (e.g., description, variant selectors, subscription widget).
+    
+    Responsiveness and Accessibility:
+    
+    Mobile-friendly stacking layout maintaining clear readability and usability.
+    
+    Proper spacing, margins, and padding consistent with Horizon theme guidelines.
+    
+    Accessibility considerations including keyboard navigation and screen reader compatibility.
+    
+    Ensure all design elements and typography align seamlessly with Horizon theme standards and provide flexibility for merchant customization without compromising the responsive design.,  Please ensure that you support all variants on the product. Also ensure it supports the Shopify subscription widget. Also allow style and color options for all elements of the block
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-subscription-product-{{ ai_gen_id }} {
+    padding: {{ block.settings.section_padding_top }}px 0 {{ block.settings.section_padding_bottom }}px;
+    background-color: {{ block.settings.section_background_color }};
+  }
+
+  .ai-subscription-product__container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-subscription-product__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: {{ block.settings.grid_gap }}px;
+    align-items: start;
+  }
+
+  .ai-subscription-product__image-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;}
+
+  .ai-subscription-product__image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    border: {{ block.settings.image_border_width }}px solid {{ block.settings.image_border_color }};
+  }
+
+  .ai-subscription-product__image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    background-color: {{ block.settings.placeholder_background_color }};
+    border-radius: {{ block.settings.image_border_radius }}px;
+    border: {{ block.settings.image_border_width }}px solid {{ block.settings.image_border_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;}
+
+  .ai-subscription-product__image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.5;
+    color: {{ block.settings.placeholder_icon_color }};
+  }
+
+  .ai-subscription-product__details-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.content_spacing }}px;
+  }
+
+  .ai-subscription-product__title-{{ ai_gen_id }} {
+    margin: 0;
+    font-size: {{ block.settings.title_font_size }}px;
+    line-height: 1.2;
+    font-weight: {{ block.settings.title_font_weight }};
+    color: {{ block.settings.title_color }};
+  }
+
+  .ai-subscription-product__price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.price_font_size }}px;
+    font-weight: {{ block.settings.price_font_weight }};
+    color: {{ block.settings.price_color }};}
+
+  .ai-subscription-product__price--sale-{{ ai_gen_id }} {
+    color: {{ block.settings.sale_price_color }};
+  }
+
+  .ai-subscription-product__price--compare-{{ ai_gen_id }} {
+    text-decoration: line-through;
+    opacity: 0.7;
+    margin-left: 8px;
+    font-size: {{ block.settings.compare_price_font_size }}px;
+    color: {{ block.settings.compare_price_color }};
+  }
+
+  .ai-subscription-product__description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_font_size }}px;
+    line-height: 1.6;
+    color: {{ block.settings.description_color }};}
+
+  .ai-subscription-product__form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.form_element_spacing }}px;
+  }
+
+  .ai-subscription-product__variant-group-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.variant_spacing }}px;
+  }
+
+  .ai-subscription-product__variant-selector-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-subscription-product__variant-label-{{ ai_gen_id }} {
+    font-weight: {{ block.settings.label_font_weight }};
+    font-size: {{ block.settings.label_font_size }}px;
+    color: {{ block.settings.label_color }};
+  }
+
+  .ai-subscription-product__variant-select-{{ ai_gen_id }} {
+    padding: {{ block.settings.input_padding_vertical }}px {{ block.settings.input_padding_horizontal }}px;
+    border: {{ block.settings.input_border_width }}px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    font-size: {{ block.settings.input_font_size }}px;
+    background-color: {{ block.settings.input_background_color }};
+    color: {{ block.settings.input_text_color }};cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .ai-subscription-product__variant-select-{{ ai_gen_id }}:focus {
+    outline: white;
+    border-color: {{ block.settings.input_focus_border_color }};
+  }
+
+  .ai-subscription-product__subscription-widget-{{ ai_gen_id }} {
+    padding: {{ block.settings.subscription_padding }}px;
+    background-color: {{ block.settings.subscription_background_color }};
+    border-radius: {{ block.settings.subscription_border_radius }}px;
+    border: {{ block.settings.subscription_border_width }}px solid {{ block.settings.subscription_border_color }};
+    margin-bottom: {{ block.settings.form_element_spacing }}px;
+  }
+
+  .ai-subscription-product__subscription-header-{{ ai_gen_id }} {
+    margin-bottom: 20px;
+  }
+
+  .ai-subscription-product__subscription-title-{{ ai_gen_id }} {
+    font-weight: {{ block.settings.subscription_title_font_weight }};
+    margin-bottom: 4px;
+    font-size: {{ block.settings.subscription_title_font_size }}px;
+    color: {{ block.settings.subscription_title_color }};
+  }
+
+  .ai-subscription-product__subscription-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subscription_option_font_size }}px;
+    color: {{ block.settings.subscription_option_color }};
+    opacity: 0.8;
+  }
+
+  .ai-subscription-product__subscription-selector-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-subscription-product__add-to-cart-{{ ai_gen_id }} {
+    background-color: {{ block.settings.button_background_color }};
+    color: {{ block.settings.button_text_color }};
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    padding: {{ block.settings.button_padding_vertical }}px {{ block.settings.button_padding_horizontal }}px;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+  }
+
+  .ai-subscription-product__add-to-cart-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background_color }};
+    color: {{ block.settings.button_hover_text_color }};border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-subscription-product__add-to-cart-{{ ai_gen_id }}:disabled {
+    background-color: {{ block.settings.button_disabled_background_color }};
+    color: {{ block.settings.button_disabled_text_color }};
+    border-color: {{ block.settings.button_disabled_border_color }};cursor: not-allowed;
+  }
+
+  .ai-subscription-product__button-text-{{ ai_gen_id }} {
+    display: inline;
+  }
+
+  .ai-subscription-product__button-price-{{ ai_gen_id }} {
+    display: none;
+    margin-left: 8px;
+    font-weight: 600;
+  }
+
+  .ai-subscription-product__button-price-label-{{ ai_gen_id }} {
+    opacity: 0.9;
+  }
+
+  .ai-subscription-product__button-price-amount-{{ ai_gen_id }} {
+    font-weight: 700;
+  }
+
+  .ai-subscription-product__donation-section-{{ ai_gen_id }} {
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+
+  .ai-subscription-product__donation-divider-{{ ai_gen_id }} {
+    height: 1px;
+    background-color: #e6e6e6;
+    margin-bottom: 20px;
+  }
+
+  .ai-subscription-product__donation-header-{{ ai_gen_id }} {
+    margin-bottom: 16px;
+  }
+
+  .ai-subscription-product__donation-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subscription_title_font_size }}px;
+    font-weight: {{ block.settings.subscription_title_font_weight }};
+    color: {{ block.settings.subscription_title_color }};
+    margin-bottom: 4px;
+  }
+
+  .ai-subscription-product__donation-toggle-container-{{ ai_gen_id }} {
+    margin-top: 16px;
+  }
+
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }} {
+    background: linear-gradient(135deg, {{ block.settings.donation_button_background_color }} 0%, {{ block.settings.donation_button_hover_background_color }} 100%);
+    color: {{ block.settings.donation_button_text_color }};
+    border: {{ block.settings.donation_button_border_width }}px solid {{ block.settings.donation_button_border_color }};
+    padding: {{ block.settings.donation_button_padding_vertical }}px {{ block.settings.donation_button_padding_horizontal }}px;
+    border-radius: {{ block.settings.donation_button_border_radius }}px;
+    font-size: {{ block.settings.donation_button_font_size }}px;
+    font-weight: {{ block.settings.donation_button_font_weight }};
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover::before {
+    left: 100%;
+  }
+
+  .ai-subscription-product__donation-icon-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-subscription-product__donation-text-{{ ai_gen_id }} {
+    flex: 1;
+  }
+
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.donation_button_hover_background_color }};
+    color: {{ block.settings.donation_button_hover_text_color }};
+    border-color: {{ block.settings.donation_button_hover_border_color }};
+  }
+
+
+
+
+
+  .ai-subscription-product__donation-type-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .ai-subscription-product__donation-toggle-label-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: {{ block.settings.donation_label_font_size }}px;
+    color: {{ block.settings.donation_label_color }};
+  }
+
+  .ai-subscription-product__donation-toggle-text-{{ ai_gen_id }} {
+    font-weight: 500;
+  }
+
+  .ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }} {
+    position: relative;
+    width: 50px;
+    height: 24px;
+    background-color: #ccc;
+    border-radius: 12px;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }} input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .ai-subscription-product__donation-toggle-slider-{{ ai_gen_id }} {
+    position: absolute;
+    cursor: pointer;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    background-color: white;
+    border-radius: 10px;
+    transition: 0.3s ease;
+    width: 20px;
+    height: 20px;
+  }
+
+  .ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }} input:checked + .ai-subscription-product__donation-toggle-slider-{{ ai_gen_id }} {
+    transform: translateX(26px);
+  }
+
+  .ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }} input:checked {
+    background-color: #28a745;
+  }
+
+  .ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }}:has(input:checked) {
+    background-color: #28a745;
+  }
+
+  .ai-subscription-product__donation-amounts-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} label {
+    display: block;
+    padding: 12px 16px;
+    background-color: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: {{ block.settings.donation_amount_font_size }}px;
+    color: {{ block.settings.donation_amount_color }};
+    font-weight: {{ block.settings.donation_amount_font_weight }};
+    text-align: center;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} input[type="radio"]:checked + label {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} label:hover {
+    background-color: #e9ecef;
+    border-color: #28a745;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-subscription-product__donation-amount-pill-{{ ai_gen_id }} input[type="radio"]:checked + label:hover {
+    background-color: #218838;
+    border-color: #218838;
+    transform: scale(1.05) translateY(-2px);
+  }
+
+
+  @media screen and (max-width: 768px) {
+    .ai-subscription-product__grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: {{ block.settings.mobile_grid_gap }}px;
+    }
+
+    .ai-subscription-product__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_title_font_size }}px;
+    }
+
+    .ai-subscription-product__price-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_price_font_size }}px;
+    }
+
+    .ai-subscription-product__container-{{ ai_gen_id }} {
+      padding: 0 16px;
+    }
+
+    .ai-subscription-product-{{ ai_gen_id }} {
+      padding: {{ block.settings.mobile_section_padding_top }}px 0 {{ block.settings.mobile_section_padding_bottom }}px;
+    }
+  }
+{% endstyle %}
+
+<subscription-product-{{ ai_gen_id }}
+  class="ai-subscription-product-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+  data-donation-product-id="{{ block.settings.donation_product.id | default: '' }}"
+  data-recurring-donation-product-id="{{ block.settings.recurring_donation_product.id | default: '' }}"
+  data-donation-variant-5="{{ block.settings.donation_variant_5 | default: '' }}"
+  data-donation-variant-10="{{ block.settings.donation_variant_10 | default: '' }}"
+  data-donation-variant-15="{{ block.settings.donation_variant_15 | default: '' }}"
+  data-donation-variant-20="{{ block.settings.donation_variant_20 | default: '' }}"
+  data-recurring-donation-variant-5="{{ block.settings.recurring_donation_variant_5 | default: '' }}"
+  data-recurring-donation-variant-10="{{ block.settings.recurring_donation_variant_10 | default: '' }}"
+  data-recurring-donation-variant-15="{{ block.settings.recurring_donation_variant_15 | default: '' }}"
+  data-recurring-donation-variant-20="{{ block.settings.recurring_donation_variant_20 | default: '' }}"
+  data-recurring-donation-selling-plan="{{ block.settings.recurring_donation_selling_plan | default: '' }}"
+  data-recurring-donation-selling-plan-group="{{ block.settings.recurring_donation_selling_plan_group | default: '' }}"
+>
+  <div class="ai-subscription-product__container-{{ ai_gen_id }}">
+    {% if block.settings.featured_product %}
+      {% assign product = block.settings.featured_product %}
+      <div class="ai-subscription-product__grid-{{ ai_gen_id }}">
+        <div class="ai-subscription-product__image-container-{{ ai_gen_id }}">
+          {% if product.featured_image %}
+            <img
+              src="{{ product.featured_image | image_url: width: 600 }}"
+              srcset="{{ product.featured_image | image_url: width: 300 }} 300w,
+                      {{ product.featured_image | image_url: width: 600 }} 600w,
+                      {{ product.featured_image | image_url: width: 800 }} 800w"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              alt="{{ product.featured_image.alt | escape }}"
+              class="ai-subscription-product__image-{{ ai_gen_id }}"
+              loading="lazy"
+              decoding="async"
+              width="600"
+              height="600"
+            >
+          {% else %}
+            <div class="ai-subscription-product__image-placeholder-{{ ai_gen_id }}">
+              {{ 'product-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="ai-subscription-product__details-{{ ai_gen_id }}">
+          <h2 class="ai-subscription-product__title-{{ ai_gen_id }}">
+            {{ product.title }}
+          </h2><div class="ai-subscription-product__price-{{ ai_gen_id }}" data-price-container>
+            {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
+              <span class="ai-subscription-product__price--sale-{{ ai_gen_id }}">
+                {{ product.selected_or_first_available_variant.price | money }}
+              </span>
+              <span class="ai-subscription-product__price--compare-{{ ai_gen_id }}">
+                {{ product.selected_or_first_available_variant.compare_at_price | money }}
+              </span>
+            {% else %}
+              {{ product.selected_or_first_available_variant.price | money }}
+            {% endif %}
+          </div>
+
+          {% if block.settings.show_description and product.description != blank %}
+            <div class="ai-subscription-product__description-{{ ai_gen_id }}">
+              {{ product.description }}
+            </div>
+          {% endif %}
+
+          <form class="ai-subscription-product__form-{{ ai_gen_id }}" action="/cart/add" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-variant-id>
+
+            {% if block.settings.show_variants and product.has_only_default_variant == false %}
+              <div class="ai-subscription-product__variant-group-{{ ai_gen_id }}">
+                {% for option in product.options_with_values %}
+                  <div class="ai-subscription-product__variant-selector-{{ ai_gen_id }}">
+                    <label class="ai-subscription-product__variant-label-{{ ai_gen_id }}" for="option-{{ option.position }}-{{ ai_gen_id }}">
+                      {{ option.name }}
+                    </label>
+                    <select
+                      id="option-{{ option.position }}-{{ ai_gen_id }}"
+                      class="ai-subscription-product__variant-select-{{ ai_gen_id }}"
+                      data-option-position="{{ option.position }}"
+                    >
+                      {% for value in option.values %}
+                        <option
+                          value="{{ value | escape }}"
+                          {% if option.selected_value == value %}selected{% endif %}
+                        >
+                          {{ value }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.show_subscription and product.selling_plan_groups.size > 0 %}
+              <div class="ai-subscription-product__subscription-widget-{{ ai_gen_id }}">
+                <div class="ai-subscription-product__subscription-header-{{ ai_gen_id }}">
+                  <div class="ai-subscription-product__subscription-title-{{ ai_gen_id }}">
+                    Choose Your Purchase Option
+                  </div>
+                </div>
+                
+                <div class="ai-subscription-product__subscription-selector-{{ ai_gen_id }}">
+                  <select
+                    id="subscription-select-{{ ai_gen_id }}"
+                    class="ai-subscription-product__variant-select-{{ ai_gen_id }}"
+                    name="selling_plan"
+                    data-subscription-selector>
+                    {% assign has_subscription_options = false %}
+                    {% for selling_plan_group in product.selling_plan_groups %}
+                      {% for selling_plan in selling_plan_group.selling_plans %}
+                        {% assign has_subscription_options = true %}
+                        <option
+                          value="{{ selling_plan.id }}"
+                          data-selling-plan-id="{{ selling_plan.id }}"
+                          {% if forloop.first %}selected{% endif %}>
+                          {{ selling_plan.name }}
+                          {% if selling_plan.price_adjustments.size > 0 %}
+                            {% assign adjustment = selling_plan.price_adjustments.first %}
+                            {% if adjustment.value_type == 'percentage' %}
+                              - Save {{ adjustment.value }}%
+                            {% elsif adjustment.value_type == 'fixed_amount' %}
+                              - Save {{ adjustment.value | money }}
+                            {% endif %}
+                          {% endif %}
+                        </option>
+                      {% endfor %}
+                    {% endfor %}
+                    
+                    <option value="" {% unless has_subscription_options %}selected{% endunless %}>
+                      One-time purchase
+                    </option>
+                  </select>
+                </div>
+
+                {% if block.settings.show_donation %}
+                  <div class="ai-subscription-product__donation-toggle-container-{{ ai_gen_id }}">
+                    <button
+                      type="button"
+                      class="ai-subscription-product__donation-toggle-{{ ai_gen_id }}"
+                      data-donation-toggle
+                    >
+                      <span class="ai-subscription-product__donation-icon-{{ ai_gen_id }}">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                      <span class="ai-subscription-product__donation-text-{{ ai_gen_id }}">
+                        Make a Donation
+                      </span>
+                    </button>
+                  </div>
+                  
+                  <div class="ai-subscription-product__donation-section-{{ ai_gen_id }}" data-donation-options style="display: none;">
+                    <div class="ai-subscription-product__donation-divider-{{ ai_gen_id }}"></div>
+                    
+                    <div class="ai-subscription-product__donation-header-{{ ai_gen_id }}">
+                      <div class="ai-subscription-product__donation-title-{{ ai_gen_id }}">
+                        Make a Donation
+                      </div>
+                    </div>
+                    
+                    <div class="ai-subscription-product__donation-type-{{ ai_gen_id }}">
+                      <label class="ai-subscription-product__donation-toggle-label-{{ ai_gen_id }}">
+                        <span class="ai-subscription-product__donation-toggle-text-{{ ai_gen_id }}">One-time</span>
+                        <div class="ai-subscription-product__donation-toggle-switch-{{ ai_gen_id }}">
+                          <input
+                            type="checkbox"
+                            name="donation_type_{{ ai_gen_id }}"
+                            value="recurring"
+                            data-donation-type
+                            checked
+                          >
+                          <span class="ai-subscription-product__donation-toggle-slider-{{ ai_gen_id }}"></span>
+                        </div>
+                        <span class="ai-subscription-product__donation-toggle-text-{{ ai_gen_id }}">Recurring</span>
+                      </label>
+                    </div>
+                    
+                    <div class="ai-subscription-product__donation-amounts-{{ ai_gen_id }}">
+                      <div class="ai-subscription-product__donation-amount-pill-{{ ai_gen_id }}">
+                        <input
+                          type="radio"
+                          name="donation_amount_{{ ai_gen_id }}"
+                          value="500"
+                          id="donation-5-{{ ai_gen_id }}"
+                          data-donation-amount
+                        >
+                        <label for="donation-5-{{ ai_gen_id }}">$5</label>
+                      </div>
+                      <div class="ai-subscription-product__donation-amount-pill-{{ ai_gen_id }}">
+                        <input
+                          type="radio"
+                          name="donation_amount_{{ ai_gen_id }}"
+                          value="1000"
+                          id="donation-10-{{ ai_gen_id }}"
+                          data-donation-amount
+                          checked
+                        >
+                        <label for="donation-10-{{ ai_gen_id }}">$10</label>
+                      </div>
+                      <div class="ai-subscription-product__donation-amount-pill-{{ ai_gen_id }}">
+                        <input
+                          type="radio"
+                          name="donation_amount_{{ ai_gen_id }}"
+                          value="1500"
+                          id="donation-15-{{ ai_gen_id }}"
+                          data-donation-amount
+                        >
+                        <label for="donation-15-{{ ai_gen_id }}">$15</label>
+                      </div>
+                      <div class="ai-subscription-product__donation-amount-pill-{{ ai_gen_id }}">
+                        <input
+                          type="radio"
+                          name="donation_amount_{{ ai_gen_id }}"
+                          value="2000"
+                          id="donation-20-{{ ai_gen_id }}"
+                          data-donation-amount
+                        >
+                        <label for="donation-20-{{ ai_gen_id }}">$20</label>
+                      </div>
+                    </div>
+                    
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <button
+              type="button"
+              class="ai-subscription-product__add-to-cart-{{ ai_gen_id }}"
+              data-add-to-cart
+              {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+            >
+              {% if product.selected_or_first_available_variant.available %}
+                <span class="ai-subscription-product__button-text-{{ ai_gen_id }}">Add to Cart</span>
+                <span class="ai-subscription-product__button-price-{{ ai_gen_id }}" data-button-price style="display: none;">
+                  <span class="ai-subscription-product__button-price-label-{{ ai_gen_id }}">Total: </span>
+                  <span class="ai-subscription-product__button-price-amount-{{ ai_gen_id }}" data-button-price-amount></span>
+                </span>
+              {% else %}
+                Sold Out
+              {% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="ai-subscription-product__grid-{{ ai_gen_id }}">
+        <div class="ai-subscription-product__image-container-{{ ai_gen_id }}">
+          <div class="ai-subscription-product__image-placeholder-{{ ai_gen_id }}">
+            {{ 'product-1' | placeholder_svg_tag }}
+          </div>
+        </div>
+        <div class="ai-subscription-product__details-{{ ai_gen_id }}">
+          <h2 class="ai-subscription-product__title-{{ ai_gen_id }}">
+            Select a product to display
+          </h2>
+          <p class="ai-subscription-product__description-{{ ai_gen_id }}">
+            Choose a product from the theme customizer to showcase here.
+          </p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</subscription-product-{{ ai_gen_id }}><script>
+  (function() {
+    class SubscriptionProduct{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.productData = {{ product | json }};
+        // Cache DOM elements
+        this.elements = {};
+      }
+
+      connectedCallback() {
+        this.cacheElements();
+        this.setupVariantSelector();
+        this.setupSubscriptionWidget();
+        this.setupDonationWidget();
+        this.setupMainAddToCart();
+        this.updateTotalPrice();
+      }
+
+      cacheElements() {
+        // Cache frequently used elements
+        this.elements = {
+          addToCartBtn: this.querySelector('[data-add-to-cart]'),
+          buttonText: this.querySelector('.ai-subscription-product__button-text-{{ ai_gen_id }}'),
+          buttonPrice: this.querySelector('[data-button-price]'),
+          buttonPriceAmount: this.querySelector('[data-button-price-amount]'),
+          priceContainer: this.querySelector('[data-price-container]'),
+          donationOptions: this.querySelector('[data-donation-options]'),
+          donationToggle: this.querySelector('[data-donation-toggle]'),
+          variantIdInput: this.querySelector('[data-variant-id]'),
+          form: this.querySelector('form')
+        };
+      }
+      setupVariantSelector() {
+        if (!this.productData || !this.productData.variants) return;
+
+        const variantSelects = this.querySelectorAll('.ai-subscription-product__variant-select-{{ ai_gen_id }}');
+        const priceContainer = this.querySelector('[data-price-container]');
+        const addToCartBtn = this.querySelector('[data-add-to-cart]');
+        const variantIdInput = this.querySelector('[data-variant-id]');
+
+        if (variantSelects.length === 0) return;
+
+        variantSelects.forEach(select => {
+          select.addEventListener('change', () => {
+            this.updateVariant();
+          });
+        });
+      }
+
+      setupSubscriptionWidget() {
+        const subscriptionSelect = this.querySelector('[data-subscription-selector]');
+        
+        if (subscriptionSelect) {
+          subscriptionSelect.addEventListener('change', () => {
+            this.updateSubscriptionSelection();
+          });
+          
+          // Initialize with the selected option
+          this.updateSubscriptionSelection();
+        }
+      }
+
+      updateSubscriptionSelection() {
+        const subscriptionSelect = this.querySelector('[data-subscription-selector]');
+        const sellingPlanId = subscriptionSelect ? subscriptionSelect.value : '';
+        
+        // Update the form to include the selling plan
+        const form = this.querySelector('form');
+        if (form) {
+          let sellingPlanInput = form.querySelector('input[name="selling_plan"]');
+          if (!sellingPlanInput) {
+            sellingPlanInput = document.createElement('input');
+            sellingPlanInput.type = 'hidden';
+            sellingPlanInput.name = 'selling_plan';
+            form.appendChild(sellingPlanInput);
+          }
+          sellingPlanInput.value = sellingPlanId;
+        }
+
+        // Trigger Shopify Subscription widget update if it exists
+        if (window.Shopify && window.Shopify.subscription) {
+          window.Shopify.subscription.updateSellingPlan(sellingPlanId);
+        }
+      }
+
+      updateVariant() {
+        const selectedOptions = [];
+        const variantSelects = this.querySelectorAll('.ai-subscription-product__variant-select-{{ ai_gen_id }}');
+        
+        variantSelects.forEach(select => {
+          selectedOptions.push(select.value);
+        });
+
+        const selectedVariant = this.productData.variants.find(variant => {
+          return variant.options.every((option, index) => option === selectedOptions[index]);
+        });
+
+        if (selectedVariant) {
+          this.updatePrice(selectedVariant);
+          this.updateAvailability(selectedVariant);
+          this.updateVariantId(selectedVariant.id);
+        }
+      }
+
+      updatePrice(variant) {
+        const priceContainer = this.querySelector('[data-price-container]');
+        if (!priceContainer) return;
+
+        const formatMoney = (cents) => {
+          return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD'
+          }).format(cents / 100);
+        };
+
+        if (variant.compare_at_price && variant.compare_at_price > variant.price) {
+          priceContainer.innerHTML = `
+            <span class="ai-subscription-product__price--sale-{{ ai_gen_id }}">
+              ${formatMoney(variant.price)}
+            </span>
+            <span class="ai-subscription-product__price--compare-{{ ai_gen_id }}">
+              ${formatMoney(variant.compare_at_price)}
+            </span>
+          `;
+        } else {
+          priceContainer.textContent = formatMoney(variant.price);
+        }
+
+        // Update total price when product price changes
+        this.updateTotalPrice();
+      }
+
+      updateAvailability(variant) {
+        const addToCartBtn = this.querySelector('[data-add-to-cart]');
+        if (!addToCartBtn) return;
+
+        addToCartBtn.disabled = !variant.available;
+        addToCartBtn.textContent = variant.available ? 'Add to Cart' : 'Sold Out';
+      }
+
+      updateVariantId(variantId) {
+        const variantIdInput = this.querySelector('[data-variant-id]');
+        if (variantIdInput) {
+          variantIdInput.value = variantId;
+        }
+      }
+
+      updateTotalPrice() {
+        const { buttonText, buttonPrice, buttonPriceAmount, donationOptions, priceContainer } = this.elements;
+        
+        if (!buttonText || !buttonPrice || !buttonPriceAmount) return;
+
+        // Check if donation section is visible and a donation has been explicitly added
+        const isDonationSectionVisible = donationOptions && donationOptions.style.display !== 'none';
+        
+        // Only include donation amount if donation section is visible AND user has made a selection
+        let donationAmount = 0;
+        if (isDonationSectionVisible) {
+          const selectedDonationInput = this.querySelector('input[name="donation_amount_{{ ai_gen_id }}"]:checked');
+          donationAmount = selectedDonationInput ? parseInt(selectedDonationInput.value) : 0;
+        }
+
+        // Get current product price
+        let productPrice = 0;
+        if (priceContainer) {
+          const priceText = priceContainer.textContent.trim();
+          // Extract price from text (remove currency symbol and convert to cents)
+          const priceMatch = priceText.match(/[\d,]+\.?\d*/);
+          if (priceMatch) {
+            const priceString = priceMatch[0].replace(/,/g, '');
+            productPrice = Math.round(parseFloat(priceString) * 100);
+          }
+        }
+
+        // Only show total price if donation section is visible and donation amount > 0
+        if (isDonationSectionVisible && donationAmount > 0) {
+          const totalCents = productPrice + donationAmount;
+          const formatMoney = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+          
+          buttonText.style.display = 'none';
+          buttonPrice.style.display = 'inline';
+          buttonPriceAmount.textContent = formatMoney(totalCents);
+        } else {
+          buttonText.style.display = 'inline';
+          buttonPrice.style.display = 'none';
+        }
+      }
+
+      setupDonationWidget() {
+        const donationToggle = this.querySelector('[data-donation-toggle]');
+        const donationOptions = this.querySelector('[data-donation-options]');
+        const donationAddBtn = this.querySelector('[data-donation-add]');
+
+        if (donationToggle && donationOptions) {
+          donationToggle.addEventListener('click', () => {
+            const isVisible = donationOptions.style.display !== 'none';
+            const icon = donationToggle.querySelector('.ai-subscription-product__donation-icon-{{ ai_gen_id }}');
+            const text = donationToggle.querySelector('.ai-subscription-product__donation-text-{{ ai_gen_id }}');
+            
+            donationOptions.style.display = isVisible ? 'none' : 'block';
+            
+            if (icon) {
+              icon.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(45deg)';
+            }
+            
+            if (text) {
+              text.textContent = isVisible ? 'Make a Donation' : 'Remove Donation';
+            }
+            
+            // If closing the donation section, clear any selected donation
+            if (isVisible) {
+              this.clearDonationSelection();
+            }
+            
+            // Update total price when toggling donation section
+            this.updateTotalPrice();
+          });
+        }
+
+
+        // Setup donation amount change listeners
+        const donationAmountInputs = this.querySelectorAll('input[name="donation_amount_{{ ai_gen_id }}"]');
+        donationAmountInputs.forEach(input => {
+          input.addEventListener('change', () => {
+            this.updateTotalPrice();
+          });
+        });
+
+        // Setup donation type change listener
+        const donationTypeInput = this.querySelector('input[name="donation_type_{{ ai_gen_id }}"]');
+        if (donationTypeInput) {
+          donationTypeInput.addEventListener('change', () => {
+            this.updateTotalPrice();
+          });
+        }
+      }
+
+      clearDonationSelection() {
+        // Clear any selected donation amount
+        const donationAmountInputs = this.querySelectorAll('input[name="donation_amount_{{ ai_gen_id }}"]');
+        donationAmountInputs.forEach(input => {
+          input.checked = false;
+        });
+        
+        // Reset donation type to recurring (default state)
+        const donationTypeInput = this.querySelector('input[name="donation_type_{{ ai_gen_id }}"]');
+        if (donationTypeInput) {
+          donationTypeInput.checked = true;
+        }
+        
+      }
+
+      setupMainAddToCart() {
+        const { addToCartBtn } = this.elements;
+        if (addToCartBtn) {
+          addToCartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.handleAddToCart();
+          });
+        }
+      }
+
+      async handleAddToCart() {
+        const { addToCartBtn } = this.elements;
+        const originalText = addToCartBtn.textContent;
+        
+        // Show loading state
+        addToCartBtn.textContent = 'Adding...';
+        addToCartBtn.disabled = true;
+
+        try {
+          // First, add the main product
+          await this.addMainProductToCart();
+          
+          // Then, if a donation is selected and donation section is visible, add the donation
+          const donationOptions = this.querySelector('[data-donation-options]');
+          const isDonationSectionVisible = donationOptions && donationOptions.style.display !== 'none';
+          const selectedDonationInput = this.querySelector('input[name="donation_amount_{{ ai_gen_id }}"]:checked');
+          
+          if (isDonationSectionVisible && selectedDonationInput && selectedDonationInput.value) {
+            await this.addDonationToCart();
+          }
+          
+          // Success - trigger cart refresh and redirect immediately
+          document.dispatchEvent(new CustomEvent('cart:refresh'));
+          
+          // Redirect to cart page immediately
+          window.location.href = '/cart';
+          
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          this.showError('Failed to add to cart. Please try again.');
+          addToCartBtn.textContent = originalText;
+          addToCartBtn.disabled = false;
+        }
+      }
+
+      async addMainProductToCart() {
+        const form = this.querySelector('form');
+        const formData = new FormData(form);
+        
+        // Convert form data to JSON for cart API
+        const cartPayload = {
+          id: formData.get('id'),
+          quantity: 1
+        };
+        
+        // Include selling plan if selected
+        const sellingPlan = formData.get('selling_plan');
+        if (sellingPlan) {
+          cartPayload.selling_plan = sellingPlan;
+        }
+        
+        const response = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(cartPayload)
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.description || 'Failed to add product to cart');
+        }
+        
+        return await response.json();
+      }
+
+      async addDonationToCart() {
+        const donationTypeCheckbox = this.querySelector('input[name="donation_type_{{ ai_gen_id }}"]');
+        const donationType = donationTypeCheckbox && donationTypeCheckbox.checked ? 'recurring' : 'one_time';
+        const selectedDonationInput = this.querySelector('input[name="donation_amount_{{ ai_gen_id }}"]:checked');
+        
+        if (!selectedDonationInput || !selectedDonationInput.value) {
+          return;
+        }
+        
+        const donationAmount = selectedDonationInput.value;
+        
+        // Get the donation product variant IDs from block settings
+        const donationProductId = this.dataset.donationProductId;
+        const recurringDonationProductId = this.dataset.recurringDonationProductId;
+        
+        
+        if (!donationProductId || donationProductId === '' || !recurringDonationProductId || recurringDonationProductId === '') {
+          this.showDonationError('Donation products not configured. Please contact support.');
+          return;
+        }
+        
+        // Determine which product to add based on donation type
+        const productId = donationType === 'recurring' ? recurringDonationProductId : donationProductId;
+        
+        // Find the variant that matches the donation amount
+        const variantId = await this.findDonationVariant(productId, donationAmount);
+        
+        if (!variantId) {
+          throw new Error(`No matching variant found for $${donationAmount / 100} donation.`);
+        }
+        
+        try {
+          // Prepare cart add payload
+          const cartPayload = {
+            id: variantId,
+            quantity: 1
+          };
+
+          // If this is a recurring donation, we need to find and include the selling plan
+          if (donationType === 'recurring') {
+            try {
+              const sellingPlanData = await this.findRecurringDonationSellingPlan(recurringDonationProductId, variantId);
+              if (sellingPlanData) {
+                if (sellingPlanData.selling_plan) {
+                  cartPayload.selling_plan = sellingPlanData.selling_plan;
+                }
+                if (sellingPlanData.selling_plan_group) {
+                  cartPayload.selling_plan_group = sellingPlanData.selling_plan_group;
+                }
+              } else {
+                console.warn('No selling plan found for recurring donation, adding as one-time purchase');
+              }
+            } catch (sellingPlanError) {
+              console.warn('Error finding selling plan, adding donation as one-time purchase:', sellingPlanError);
+            }
+          }
+
+          // Add donation product to cart
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(cartPayload)
+          });
+          
+          if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.description || 'Failed to add donation to cart');
+          }
+          
+          return await response.json();
+        } catch (error) {
+          console.error('Error adding donation to cart:', error);
+          throw error;
+        }
+      }
+      
+      showError(message) {
+        // Create or update error message
+        let errorElement = this.querySelector('.ai-subscription-product__error-{{ ai_gen_id }}');
+        if (!errorElement) {
+          errorElement = document.createElement('div');
+          errorElement.className = `ai-subscription-product__error-{{ ai_gen_id }}`;
+          errorElement.style.cssText = 'color: #d82c0d; font-size: 14px; margin-top: 8px; text-align: center; padding: 8px; background-color: #fef2f2; border-radius: 4px; border: 1px solid #fecaca;';
+          const form = this.querySelector('form');
+          if (form) {
+            form.appendChild(errorElement);
+          }
+        }
+        errorElement.textContent = message;
+        
+        // Clear error after 5 seconds
+        setTimeout(() => {
+          if (errorElement) {
+            errorElement.remove();
+          }
+        }, 5000);
+      }
+      
+      showDonationError(message) {
+        // Create or update error message
+        let errorElement = this.querySelector('.ai-subscription-product__donation-error-{{ ai_gen_id }}');
+        if (!errorElement) {
+          errorElement = document.createElement('div');
+          errorElement.className = `ai-subscription-product__donation-error-{{ ai_gen_id }}`;
+          errorElement.style.cssText = 'color: #d82c0d; font-size: 14px; margin-top: 8px; text-align: center;';
+          const donationSection = this.querySelector('[data-donation-options]');
+          if (donationSection) {
+            donationSection.appendChild(errorElement);
+          }
+        }
+        errorElement.textContent = message;
+        
+        // Clear error after 5 seconds
+        setTimeout(() => {
+          if (errorElement) {
+            errorElement.remove();
+          }
+        }, 5000);
+      }
+      
+      async findDonationVariant(productId, donationAmount) {
+        // Determine if this is a recurring or one-time donation based on the product ID
+        const isRecurring = productId === this.dataset.recurringDonationProductId;
+        const prefix = isRecurring ? 'recurringDonationVariant' : 'donationVariant';
+        
+        // Debug logging
+        console.log('Debug - findDonationVariant:', {
+          productId,
+          donationAmount,
+          isRecurring,
+          prefix,
+          dataset: this.dataset
+        });
+        
+        // First try to use the predefined variant IDs from settings
+        // Convert donation amount to the correct dataset key format
+        const amountKey = donationAmount.slice(0, -2); // Remove last two digits (00) to get 5, 10, 15, 20
+        const datasetKey = `${prefix}-${amountKey}`;
+        
+        console.log('Debug - dataset key lookup:', {
+          donationAmount,
+          amountKey,
+          datasetKey,
+          availableKeys: Object.keys(this.dataset)
+        });
+        
+        let variantId = this.dataset[datasetKey];
+        
+        console.log('Debug - variantMapping result:', {
+          datasetKey,
+          variantId,
+          isValid: variantId && variantId !== ''
+        });
+        
+        // Check if the variant ID is valid (not empty)
+        if (variantId && variantId !== '') {
+          console.log('Debug - found valid variantId from mapping:', variantId);
+        } else {
+          console.log('Debug - variantId from mapping is empty or invalid:', variantId);
+          variantId = null;
+        }
+        
+        // If no predefined variant ID, try to find it dynamically
+        if (!variantId) {
+          console.log('Debug - no variant found in mapping, trying dynamic search');
+          variantId = await this.findVariantByAmount(productId, donationAmount);
+        }
+        
+        if (!variantId) {
+          console.error(`No variant found for ${isRecurring ? 'recurring' : 'one-time'} donation amount:`, donationAmount);
+          console.error('Available dataset keys:', Object.keys(this.dataset));
+          return null;
+        }
+        
+        return variantId;
+      }
+      
+      // Debug function - call this from browser console to check your setup
+      debugDonationSetup() {
+        console.log('=== Donation Setup Debug ===');
+        console.log('Product IDs:');
+        console.log('- One-time donation product ID:', this.dataset.donationProductId);
+        console.log('- Recurring donation product ID:', this.dataset.recurringDonationProductId);
+        
+        console.log('\nOne-time donation variants:');
+        console.log('- $5 variant ID:', this.dataset.donationVariant5);
+        console.log('- $10 variant ID:', this.dataset.donationVariant10);
+        console.log('- $15 variant ID:', this.dataset.donationVariant15);
+        console.log('- $20 variant ID:', this.dataset.donationVariant20);
+        
+        console.log('\nRecurring donation variants:');
+        console.log('- $5 recurring variant ID:', this.dataset.recurringDonationVariant5);
+        console.log('- $10 recurring variant ID:', this.dataset.recurringDonationVariant10);
+        console.log('- $15 recurring variant ID:', this.dataset.recurringDonationVariant15);
+        console.log('- $20 recurring variant ID:', this.dataset.recurringDonationVariant20);
+        
+        console.log('\nAll dataset keys:', Object.keys(this.dataset));
+        
+        // Test variant mapping
+        console.log('\n=== Testing Variant Mapping ===');
+        const testAmounts = ['500', '1000', '1500', '2000'];
+        const testTypes = ['one-time', 'recurring'];
+        
+        testTypes.forEach(type => {
+          const prefix = type === 'recurring' ? 'recurringDonationVariant' : 'donationVariant';
+          console.log(`\n${type.toUpperCase()} donations:`);
+          testAmounts.forEach(amount => {
+            const amountKey = amount.slice(0, -2); // Remove last two digits (00) to get 5, 10, 15, 20
+            const datasetKey = `${prefix}-${amountKey}`;
+            const variantId = this.dataset[datasetKey];
+            console.log(`- $${amount/100} donation: ${variantId || 'NOT SET'} (key: ${datasetKey})`);
+          });
+        });
+        
+        console.log('=== End Debug ===');
+      }
+      
+      // Test function to verify a specific donation
+      async testDonation(amount, isRecurring = false) {
+        console.log(`=== Testing ${isRecurring ? 'Recurring' : 'One-time'} $${amount/100} Donation ===`);
+        
+        const productId = isRecurring ? this.dataset.recurringDonationProductId : this.dataset.donationProductId;
+        const prefix = isRecurring ? 'recurringDonationVariant' : 'donationVariant';
+        const amountKey = amount.slice(0, -2); // Remove last two digits (00) to get 5, 10, 15, 20
+        const datasetKey = `${prefix}-${amountKey}`;
+        const variantId = this.dataset[datasetKey];
+        
+        console.log('Product ID:', productId);
+        console.log('Dataset key:', datasetKey);
+        console.log('Variant ID from settings:', variantId);
+        
+        if (variantId && variantId !== '') {
+          console.log('✅ Variant ID found in settings');
+          
+          // Test if the variant exists
+          try {
+            const response = await fetch(`/products/${productId}.js`);
+            if (response.ok) {
+              const product = await response.json();
+              const variant = product.variants.find(v => v.id.toString() === variantId);
+              if (variant) {
+                console.log('✅ Variant found in product:', variant.title);
+                return true;
+              } else {
+                console.log('❌ Variant ID not found in product variants');
+                return false;
+              }
+            } else {
+              console.log('❌ Product not found or not accessible');
+              return false;
+            }
+          } catch (error) {
+            console.log('❌ Error fetching product:', error);
+            return false;
+          }
+        } else {
+          console.log('❌ Variant ID not set in settings');
+          return false;
+        }
+      }
+      
+      async findRecurringDonationSellingPlan(productId, variantId) {
+        try {
+          // Get manually configured selling plan data
+          const manualSellingPlan = this.dataset.recurringDonationSellingPlan;
+          const manualSellingPlanGroup = this.dataset.recurringDonationSellingPlanGroup;
+          
+          if (manualSellingPlan && manualSellingPlan !== '') {
+            const sellingPlanData = { selling_plan: manualSellingPlan };
+            
+            // Add selling plan group if provided
+            if (manualSellingPlanGroup && manualSellingPlanGroup !== '') {
+              sellingPlanData.selling_plan_group = manualSellingPlanGroup;
+            }
+            
+            return sellingPlanData;
+          }
+          
+          return null;
+        } catch (error) {
+          console.error('Error fetching selling plan data:', error);
+          return null;
+        }
+      }
+
+      async findVariantByAmount(productId, donationAmount) {
+        try {
+          // Fetch product data to find the correct variant
+          const response = await fetch(`/products/${productId}.js`);
+          const product = await response.json();
+          
+          // Look for a variant that matches the donation amount
+          // This assumes the variant title or option contains the amount
+          const amountInDollars = donationAmount / 100;
+          const amountString = `$${amountInDollars}`;
+          
+          const matchingVariant = product.variants.find(variant => {
+            // Check if variant title contains the amount
+            if (variant.title && variant.title.includes(amountString)) {
+              return true;
+            }
+            
+            // Check if any option contains the amount
+            if (variant.option1 && variant.option1.includes(amountString)) {
+              return true;
+            }
+            if (variant.option2 && variant.option2.includes(amountString)) {
+              return true;
+            }
+            if (variant.option3 && variant.option3.includes(amountString)) {
+              return true;
+            }
+            
+            return false;
+          });
+          
+          return matchingVariant ? matchingVariant.id : null;
+        } catch (error) {
+          console.error('Error fetching product data:', error);
+          return null;
+        }
+      }
+    }
+
+    customElements.define('subscription-product-{{ ai_gen_id }}', SubscriptionProduct{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Subscription Product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product Selection"
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "Featured product"
+    },
+    {
+      "type": "header",
+      "content": "Display Options"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show product description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variants",
+      "label": "Show variant selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subscription",
+      "label": "Show subscription options",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_donation",
+      "label": "Show donation widget",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section Style"
+    },
+    {
+      "type": "color",
+      "id": "section_background_color",
+      "label": "Section background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding bottom",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile section padding top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile section padding bottom",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Grid gap",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_grid_gap",
+      "min": 16,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile grid gap",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "content_spacing",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Content spacing",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Image Style"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "image_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Image border width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "image_border_color",
+      "label": "Image border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_background_color",
+      "label": "Placeholder background color",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "placeholder_icon_color",
+      "label": "Placeholder icon color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Title font size",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_font_size",
+      "min": 16,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile title font size",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Title font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "700"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "price_font_size",
+      "min": 14,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Price font size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_price_font_size",
+      "min": 14,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile price font size",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "price_font_weight",
+      "label": "Price font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "sale_price_color",
+      "label": "Sale price color",
+      "default": "#d82c0d"
+    },
+    {
+      "type": "range",
+      "id": "compare_price_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Compare price font size",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "compare_price_color",
+      "label": "Compare price color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "description_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description font size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Form Elements"
+    },
+    {
+      "type": "range",
+      "id": "form_element_spacing",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Form element spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "variant_spacing",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "unit": "px",
+      "label": "Variant spacing",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "label_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Label font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "label_font_weight",
+      "label": "Label font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Label color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Input Style"
+    },
+    {
+      "type": "range",
+      "id": "input_padding_vertical",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Input vertical padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "input_padding_horizontal",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Input horizontal padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "input_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Input border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_border_color",
+      "label": "Input focus border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Input border radius",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "input_background_color",
+      "label": "Input background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Input text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "input_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Input font size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Subscription Widget"
+    },
+    {
+      "type": "range",
+      "id": "subscription_padding",
+      "min": 12,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Subscription widget padding",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "subscription_background_color",
+      "label": "Subscription background color",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "range",
+      "id": "subscription_border_radius",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Subscription border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "subscription_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Subscription border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "subscription_border_color",
+      "label": "Subscription border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "subscription_title_font_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Subscription title font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "subscription_title_font_weight",
+      "label": "Subscription title font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "subscription_title_color",
+      "label": "Subscription title color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "subscription_option_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Subscription option font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "subscription_option_color",
+      "label": "Subscription option color",
+      "default": "#000000"
+    },
+
+    {
+      "type": "header",
+      "content": "Add to Cart Button"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Button vertical padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_padding_horizontal",
+      "min": 16,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Button horizontal padding",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Button border width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "button_background_color",
+      "label": "Button background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background_color",
+      "label": "Button hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Button hover border color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_disabled_background_color",
+      "label": "Button disabled background color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "button_disabled_text_color",
+      "label": "Button disabled text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "button_disabled_border_color",
+      "label": "Button disabled border color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Button font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "700"
+    },
+    {
+      "type": "header",
+      "content": "Donation Widget"
+    },
+    {
+      "type": "text",
+      "id": "donation_button_text",
+      "label": "Donation button text",
+      "default": "Make a donation"
+    },
+    {
+      "type": "header",
+      "content": "Donation Toggle Button"
+    },
+    {
+      "type": "range",
+      "id": "donation_button_padding_vertical",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Donation button vertical padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "donation_button_padding_horizontal",
+      "min": 16,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "Donation button horizontal padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "donation_button_border_radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Donation button border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "donation_button_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Donation button border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "donation_button_background_color",
+      "label": "Donation button background color",
+      "default": "#28a745"
+    },
+    {
+      "type": "color",
+      "id": "donation_button_text_color",
+      "label": "Donation button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "donation_button_border_color",
+      "label": "Donation button border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "donation_button_hover_background_color",
+      "label": "Donation button hover background color",
+      "default": "#218838"
+    },
+    {
+      "type": "color",
+      "id": "donation_button_hover_text_color",
+      "label": "Donation button hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "donation_button_hover_border_color",
+      "label": "Donation button hover border color",
+      "default": "#dee2e6"
+    },
+    {
+      "type": "range",
+      "id": "donation_button_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Donation button font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "donation_button_font_weight",
+      "label": "Donation button font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Donation Options Panel"
+    },
+    {
+      "type": "range",
+      "id": "donation_padding",
+      "min": 12,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "label": "Donation options padding",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "donation_background_color",
+      "label": "Donation options background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "donation_border_radius",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Donation options border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "donation_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Donation options border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "donation_border_color",
+      "label": "Donation options border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Donation Labels"
+    },
+    {
+      "type": "range",
+      "id": "donation_label_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Donation label font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "donation_label_color",
+      "label": "Donation label color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Donation Amounts"
+    },
+    {
+      "type": "range",
+      "id": "donation_amount_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Donation amount font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "donation_amount_font_weight",
+      "label": "Donation amount font weight",
+      "options": [
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"}
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "donation_amount_color",
+      "label": "Donation amount color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Donation Products"
+    },
+    {
+      "type": "product",
+      "id": "donation_product",
+      "label": "One-time donation product"
+    },
+    {
+      "type": "product",
+      "id": "recurring_donation_product",
+      "label": "Recurring donation product"
+    },
+    {
+      "type": "header",
+      "content": "One-time Donation Variants"
+    },
+    {
+      "type": "text",
+      "id": "donation_variant_5",
+      "label": "$5 donation variant ID",
+      "info": "Enter the variant ID for the $5 donation option"
+    },
+    {
+      "type": "text",
+      "id": "donation_variant_10",
+      "label": "$10 donation variant ID",
+      "info": "Enter the variant ID for the $10 donation option"
+    },
+    {
+      "type": "text",
+      "id": "donation_variant_15",
+      "label": "$15 donation variant ID",
+      "info": "Enter the variant ID for the $15 donation option"
+    },
+    {
+      "type": "text",
+      "id": "donation_variant_20",
+      "label": "$20 donation variant ID",
+      "info": "Enter the variant ID for the $20 donation option"
+    },
+    {
+      "type": "header",
+      "content": "Recurring Donation Variants"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_variant_5",
+      "label": "$5 recurring donation variant ID",
+      "info": "Enter the variant ID for the $5 recurring donation option"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_variant_10",
+      "label": "$10 recurring donation variant ID",
+      "info": "Enter the variant ID for the $10 recurring donation option"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_variant_15",
+      "label": "$15 recurring donation variant ID",
+      "info": "Enter the variant ID for the $15 recurring donation option"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_variant_20",
+      "label": "$20 recurring donation variant ID",
+      "info": "Enter the variant ID for the $20 recurring donation option"
+    },
+    {
+      "type": "header",
+      "content": "Recurring Donation Selling Plan"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_selling_plan",
+      "label": "Recurring donation selling plan ID",
+      "info": "Enter the selling plan ID for recurring donations (required for subscriptions to work)"
+    },
+    {
+      "type": "text",
+      "id": "recurring_donation_selling_plan_group",
+      "label": "Recurring donation selling plan group ID",
+      "info": "Enter the selling plan group ID (optional, but may be required by some subscription apps)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Subscription Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,802 @@
+{% doc %}
+  @prompt
+    Update About Us section with technological and modern styling for photo/video and quote portions. Arrange headline, subheadline, description and quote on the left side with alignment options (left, center, right). Place photo/video on the right side. Include futuristic design elements and tech-inspired animations., Can you please the subheadline above the headline to act like "eyebrow" text?, Can we make sure that we can add a thumbnail photo, name, and position text within the quote
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-about-us-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.content_gap }}px;
+    padding: {{ block.settings.section_padding }}px;
+    background: {{ block.settings.background_color }};
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-about-us-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, {{ block.settings.accent_color }}08 0%, transparent 50%, {{ block.settings.accent_color }}05 100%);
+    pointer-events: none;
+  }
+
+  .ai-about-us-content-{{ ai_gen_id }} {
+    flex: 1;
+    text-align: {{ block.settings.text_alignment }};
+    position: relative;
+    z-index: 2;
+  }
+
+  .ai-about-us-media-{{ ai_gen_id }} {
+    flex: 1;
+    position: relative;
+    max-width: 600px;
+  }
+
+  .ai-about-us-eyebrow-{{ ai_gen_id }} {
+    font-size: {{ block.settings.eyebrow_size }}px;
+    color: {{ block.settings.eyebrow_color }};
+    margin: 0 0 {{ block.settings.eyebrow_spacing }}px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative;
+    display: inline-block;
+  }
+
+  .ai-about-us-eyebrow-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, {{ block.settings.accent_color }}, transparent);
+  }
+
+  .ai-about-us-headline-{{ ai_gen_id }} {
+    font-size: {{ block.settings.headline_size }}px;
+    color: {{ block.settings.headline_color }};
+    margin: 0 0 {{ block.settings.element_spacing }}px;
+    position: relative;
+    background: linear-gradient(135deg, {{ block.settings.headline_color }}, {{ block.settings.accent_color }});
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .ai-about-us-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    line-height: 1.2;
+    margin: 0 0 {{ block.settings.element_spacing }}px;
+  }
+
+  .ai-about-us-quote-{{ ai_gen_id }} {
+    position: relative;
+    padding: {{ block.settings.quote_padding | divided_by: 1.5 }}px {{ block.settings.quote_padding }}px;
+    background: linear-gradient(135deg, {{ block.settings.quote_bg_color }}15, {{ block.settings.accent_color }}08);
+    border-left: 3px solid {{ block.settings.accent_color }};
+    border-radius: {{ block.settings.quote_border_radius }}px;
+    backdrop-filter: blur(8px);
+    margin-top: {{ block.settings.element_spacing | divided_by: 1.5 }}px;
+    box-shadow: 0 4px 20px {{ block.settings.accent_color }}15;
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+
+  .ai-about-us-quote-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-about-us-quote-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.quote_size }}px;
+    color: {{ block.settings.quote_color }};
+    font-style: italic;
+    margin: 0 0 {{ block.settings.quote_author_spacing | divided_by: 1.0 }}px;
+    position: relative;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .ai-about-us-quote-author-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.author_gap | divided_by: 1.2 }}px;
+    margin-top: {{ block.settings.quote_author_spacing | divided_by: 1.3 }}px;
+    padding-top: {{ block.settings.quote_author_spacing | divided_by: 2 }}px;
+    border-top: 1px solid {{ block.settings.accent_color }}20;
+  }
+
+  .ai-about-us-author-thumbnail-{{ ai_gen_id }} {
+    width: {{ block.settings.thumbnail_size | minus: 5 }}px;
+    height: {{ block.settings.thumbnail_size | minus: 5 }}px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid {{ block.settings.accent_color }}30;
+    background: linear-gradient(135deg, {{ block.settings.accent_color }}15, {{ block.settings.accent_color }}08);
+    flex-shrink: 0;
+  }
+
+  .ai-about-us-author-thumbnail-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-about-us-author-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, {{ block.settings.accent_color }}15, {{ block.settings.accent_color }}05);
+  }
+
+  .ai-about-us-author-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    color: {{ block.settings.accent_color }};
+    opacity: 0.7;
+  }
+
+  .ai-about-us-author-info-{{ ai_gen_id }} {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ai-about-us-author-name-{{ ai_gen_id }} {
+    font-size: {{ block.settings.author_name_size }}px;
+    color: {{ block.settings.author_name_color }};
+    font-weight: 600;
+    margin: 0 0 1px;
+    line-height: 1.2;
+  }
+
+  .ai-about-us-author-position-{{ ai_gen_id }} {
+    font-size: {{ block.settings.author_position_size | minus: 1 }}px;
+    color: {{ block.settings.author_position_color }};
+    margin: 0;
+    opacity: 0.7;
+    line-height: 1.1;
+  }
+
+  .ai-about-us-media-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    border-radius: {{ block.settings.media_border_radius }}px;
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  .ai-about-us-media-wrapper-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .ai-about-us-media-wrapper-{{ ai_gen_id }}:hover::before {
+    transform: translateX(100%);
+  }
+
+  .ai-about-us-image-{{ ai_gen_id }},
+  .ai-about-us-video-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    border-radius: {{ block.settings.media_border_radius | minus: 10 }}px;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-about-us-image-{{ ai_gen_id }}:hover,
+  .ai-about-us-video-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px {{ block.settings.accent_color }}30;
+  }
+
+  .ai-about-us-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, {{ block.settings.accent_color }}10, {{ block.settings.accent_color }}05);
+    border-radius: {{ block.settings.media_border_radius | minus: 10 }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-about-us-placeholder-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+    color: {{ block.settings.accent_color }};
+    opacity: 0.6;
+  }
+
+  .ai-about-us-tech-grid-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      linear-gradient({{ block.settings.accent_color }}10 1px, transparent 1px),
+      linear-gradient(90deg, {{ block.settings.accent_color }}10 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .ai-about-us-floating-elements-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ai-about-us-floating-element-{{ ai_gen_id }} {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: {{ block.settings.accent_color }};
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .ai-about-us-floating-element-{{ ai_gen_id }}:nth-child(1) {
+    top: 20%;
+    left: 10%;
+    animation: ai-about-us-float-{{ ai_gen_id }} 6s ease-in-out infinite;
+  }
+
+  .ai-about-us-floating-element-{{ ai_gen_id }}:nth-child(2) {
+    top: 60%;
+    right: 15%;
+    animation: ai-about-us-float-{{ ai_gen_id }} 8s ease-in-out infinite reverse;
+  }
+
+  .ai-about-us-floating-element-{{ ai_gen_id }}:nth-child(3) {
+    bottom: 30%;
+    left: 20%;
+    animation: ai-about-us-float-{{ ai_gen_id }} 7s ease-in-out infinite;
+  }
+
+  @keyframes ai-about-us-float-{{ ai_gen_id }} {
+    0%, 100% { transform: translateY(0px) translateX(0px); }
+    25% { transform: translateY(-20px) translateX(10px); }
+    50% { transform: translateY(-10px) translateX(-5px); }
+    75% { transform: translateY(-15px) translateX(15px); }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-about-us-{{ ai_gen_id }} {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .ai-about-us-content-{{ ai_gen_id }} {
+      order: {{ block.settings.mobile_content_order }};
+    }
+
+    .ai-about-us-media-{{ ai_gen_id }} {
+      order: {{ block.settings.mobile_media_order }};
+      max-width: 100%;
+    }
+
+    .ai-about-us-eyebrow-{{ ai_gen_id }} {
+      font-size: {{ block.settings.eyebrow_size | times: 0.9 }}px;
+    }
+
+    .ai-about-us-headline-{{ ai_gen_id }} {
+      font-size: {{ block.settings.headline_size | times: 0.8 }}px;
+    }
+
+    .ai-about-us-author-thumbnail-{{ ai_gen_id }} {
+      width: {{ block.settings.thumbnail_size | times: 0.8 }}px;
+      height: {{ block.settings.thumbnail_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-about-us-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-about-us-tech-grid-{{ ai_gen_id }}"></div>
+  <div class="ai-about-us-floating-elements-{{ ai_gen_id }}">
+    <div class="ai-about-us-floating-element-{{ ai_gen_id }}"></div>
+    <div class="ai-about-us-floating-element-{{ ai_gen_id }}"></div>
+    <div class="ai-about-us-floating-element-{{ ai_gen_id }}"></div>
+  </div>
+
+  <div class="ai-about-us-content-{{ ai_gen_id }}">
+    {% if block.settings.eyebrow != blank %}
+      <div class="ai-about-us-eyebrow-{{ ai_gen_id }}">{{ block.settings.eyebrow }}</div>
+    {% endif %}
+
+    {% if block.settings.headline != blank %}
+      <h2 class="ai-about-us-headline-{{ ai_gen_id }}">{{ block.settings.headline }}</h2>
+    {% endif %}
+
+    {% if block.settings.description != blank %}
+      <div class="ai-about-us-description-{{ ai_gen_id }}">{{ block.settings.description }}</div>
+    {% endif %}
+
+    {% if block.settings.quote != blank %}
+      <blockquote class="ai-about-us-quote-{{ ai_gen_id }}">
+        <p class="ai-about-us-quote-text-{{ ai_gen_id }}">{{ block.settings.quote }}</p>
+        
+        {% if block.settings.author_name != blank or block.settings.author_position != blank or block.settings.author_thumbnail != blank %}
+          <div class="ai-about-us-quote-author-{{ ai_gen_id }}">
+            <div class="ai-about-us-author-thumbnail-{{ ai_gen_id }}">
+              {% if block.settings.author_thumbnail != blank %}
+                <img
+                  src="{{ block.settings.author_thumbnail | image_url: width: 100 }}"
+                  alt="{{ block.settings.author_name | escape }}"
+                  loading="lazy"
+                  width="100"
+                  height="100"
+                >
+              {% else %}
+                <div class="ai-about-us-author-placeholder-{{ ai_gen_id }}">
+                  {{ 'customer' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+            </div><div class="ai-about-us-author-info-{{ ai_gen_id }}">
+              {% if block.settings.author_name != blank %}
+                <div class="ai-about-us-author-name-{{ ai_gen_id }}">{{ block.settings.author_name }}</div>
+              {% endif %}
+              {% if block.settings.author_position != blank %}
+                <div class="ai-about-us-author-position-{{ ai_gen_id }}">{{ block.settings.author_position }}</div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </blockquote>
+    {% endif %}
+  </div>
+
+  <div class="ai-about-us-media-{{ ai_gen_id }}">
+    <div class="ai-about-us-media-wrapper-{{ ai_gen_id }}">
+      {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
+        <video 
+          class="ai-about-us-video-{{ ai_gen_id }}"
+          controls
+          {% if block.settings.video_autoplay %}autoplay{% endif %}
+          {% if block.settings.video_muted %}muted{% endif %}
+          {% if block.settings.video_loop %}loop{% endif %}
+        >
+          <source src="{{ block.settings.video_url }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      {% elsif block.settings.media_type == 'image' and block.settings.image != blank %}
+        <img
+          src="{{ block.settings.image | image_url: width: 800 }}"
+          alt="{{ block.settings.image.alt | escape }}"
+          class="ai-about-us-image-{{ ai_gen_id }}"
+          loading="lazy"
+          width="{{ block.settings.image.width }}"
+          height="{{ block.settings.image.height }}"
+        >
+      {% else %}
+        <div class="ai-about-us-placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Tech About Us",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Innovation"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "About Our Innovation"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>We are at the forefront of technological advancement, creating solutions that transform industries and improve lives. Our commitment to innovation drives everything we do.</p>"
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "Quote",
+      "default": "Innovation distinguishes between a leader and a follower."
+    },
+    {
+      "type": "header",
+      "content": "Quote Author"
+    },
+    {
+      "type": "image_picker",
+      "id": "author_thumbnail",
+      "label": "Author photo"
+    },
+    {
+      "type": "text",
+      "id": "author_name",
+      "label": "Author name",
+      "default": "Steve Jobs"
+    },
+    {
+      "type": "text",
+      "id": "author_position",
+      "label": "Author position",
+      "default": "Co-founder, Apple Inc."
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_size",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Thumbnail size",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "author_gap",
+      "min": 8,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Author info gap",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "quote_author_spacing",
+      "min": 10,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Quote to author spacing",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "video_autoplay",
+      "label": "Video autoplay",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "video_muted",
+      "label": "Video muted",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "video_loop",
+      "label": "Video loop",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Content gap",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "element_spacing",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Element spacing",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_spacing",
+      "min": 5,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Eyebrow spacing",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Mobile Layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_order",
+      "label": "Content order on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "First"
+        },
+        {
+          "value": "2",
+          "label": "Second"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "mobile_media_order",
+      "label": "Media order on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "First"
+        },
+        {
+          "value": "2",
+          "label": "Second"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Eyebrow size",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "headline_size",
+      "min": 24,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "label": "Headline size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "quote_size",
+      "min": 16,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Quote size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "author_name_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Author name size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "author_position_size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Author position size",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#00d4ff"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#00d4ff"
+    },
+    {
+      "type": "color",
+      "id": "headline_color",
+      "label": "Headline color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "quote_color",
+      "label": "Quote text color",
+      "default": "#444444"
+    },
+    {
+      "type": "color",
+      "id": "quote_bg_color",
+      "label": "Quote background color",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "color",
+      "id": "author_name_color",
+      "label": "Author name color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "author_position_color",
+      "label": "Author position color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "media_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Media border radius",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "quote_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Quote border radius",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "quote_padding",
+      "min": 15,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Quote padding",
+      "default": 25
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tech About Us"
+    }
+  ]
+}
+{% endschema %}
