@@ -10,6 +10,23 @@
 
 <header class="simple-header color-{{ section.settings.color_scheme }}">
   <div class="simple-header__inner">
+    {%- comment -%} Ghost actions to mirror right-actions width and keep logo perfectly centered {%- endcomment -%}
+    <div class="simple-header__actions simple-header__actions--ghost" aria-hidden="true" inert>
+      {% if section.settings.show_account and shop.customer_accounts_enabled %}
+        {% case section.settings.account_behavior %}
+          {% when 'drawer' %}
+            {% render 'account-drawer' %}
+          {% when 'popover' %}
+            {% render 'account-popover' %}
+          {% else %}
+            <span class="header-actions__action" aria-hidden="true">{% render 'account-button', tag: 'span' %}</span>
+        {% endcase %}
+      {% endif %}
+      {% if section.settings.show_cart %}
+        <span class="header-actions__action" aria-hidden="true">{% render 'cart-icon-component' %}</span>
+      {% endif %}
+    </div>
+
     <a href="{{ routes.root_url }}" class="simple-header__logo" aria-label="{{ shop.name }}">
       {% if logo_image %}
         {% render 'image',
@@ -58,10 +75,9 @@
   }
 
   .simple-header__inner {
-    position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: center;
     min-height: calc(var(--logo-h-m, 24px) + var(--padding-sm) * 2);
     padding: var(--padding-sm) var(--padding-md);
   }
@@ -73,7 +89,7 @@
   }
 
   .simple-header__logo {
-    position: relative;
+    justify-self: center;
     text-decoration: none;
     color: inherit;
   }
@@ -92,14 +108,15 @@
   }
 
   .simple-header__actions {
-    position: absolute;
-    right: var(--padding-md);
-    top: 50%;
-    transform: translateY(-50%);
     display: inline-flex;
     justify-content: flex-end;
     align-items: center;
     gap: var(--gap-md);
+  }
+
+  .simple-header__actions--ghost {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   /* Make sure account/cart icons line up to the far right */
