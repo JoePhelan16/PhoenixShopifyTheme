@@ -109,6 +109,14 @@
     endcapture
   endif
 
+  # Determine mobile bookend width (space reserved on left/right of logo)
+  #  - 44px for a single icon (default)
+  #  - 88px when customer accounts are enabled (account + cart)
+  assign mobile_bookend = 44
+  if shop.customer_accounts_enabled
+    assign mobile_bookend = 88
+  endif
+
   assign bottom_row_blocks = ''
 
   if section.settings.menu_row == 'bottom'
@@ -236,7 +244,7 @@
           style="{{ style | strip }}"
         {%- endif -%}
       >
-        <div class="header__columns spacing-style">
+        <div class="header__columns spacing-style" style="--header-mobile-bookend: {{ mobile_bookend }}px;">
           {{ content }}
         </div>
       </div>
