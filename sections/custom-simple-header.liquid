@@ -1,0 +1,135 @@
+{% liquid
+  assign logo_image = section.settings.logo | default: settings.logo
+
+  assign bookend_default = section.settings.bookend_width
+  if bookend_default == blank or bookend_default == 0
+    assign bookend_default = 88
+  endif
+
+  assign bookend = bookend_default
+  if shop.customer_accounts_enabled and section.settings.reserve_for_account
+    assign bookend = bookend_default | plus: section.settings.extra_account_space
+  endif
+
+  assign logo_height = section.settings.logo_height
+  assign logo_height_mobile = section.settings.logo_height_mobile
+  if logo_image and logo_image.aspect_ratio
+    assign logo_width = logo_height | times: logo_image.aspect_ratio | ceil
+    assign logo_width_mobile = logo_height_mobile | times: logo_image.aspect_ratio | ceil
+  endif
+%}
+
+<header class="simple-header color-{{ section.settings.color_scheme }}" style="--bookend: {{ bookend }}px;">
+  <div class="simple-header__inner">
+    <div class="simple-header__left" aria-hidden="true"></div>
+
+    <a href="{{ routes.root_url }}" class="simple-header__logo" aria-label="{{ shop.name }}">
+      {% if logo_image %}
+        {% render 'image',
+          image: logo_image,
+          class: 'simple-header__logo-image',
+          height: logo_height,
+          text_fallback: shop.name,
+          style: '--logo-w:' | append: logo_width | append: 'px; --logo-w-m:' | append: logo_width_mobile | append: 'px; --logo-h:' | append: logo_height | append: 'px; --logo-h-m:' | append: logo_height_mobile | append: 'px;'
+        %}
+      {% else %}
+        <span class="simple-header__logo-text">{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <div class="simple-header__actions">
+      {% if section.settings.show_account and shop.customer_accounts_enabled %}
+        {% render 'account-popover' %}
+        {% render 'account-drawer' %}
+      {% endif %}
+
+      {% if section.settings.show_cart %}
+        {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
+          {% render 'cart-drawer' %}
+        {% else %}
+          <a href="{{ routes.cart_url }}" class="header-actions__action action__cart" aria-label="{{ 'accessibility.cart' | t }} {{ 'accessibility.cart_count' | t }}: {{ cart.item_count }}">
+            {% render 'cart-icon-component' %}
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% stylesheet %}
+  .simple-header {
+    position: relative;
+    z-index: var(--layer-header, 10);
+  }
+
+  .simple-header__inner {
+    display: grid;
+    grid-template-columns: var(--bookend) 1fr var(--bookend);
+    align-items: center;
+    padding: var(--padding-sm) var(--padding-md);
+  }
+
+  @media screen and (min-width: 750px) {
+    .simple-header__inner {
+      padding: var(--padding-sm) var(--padding-xl);
+    }
+  }
+
+  .simple-header__logo {
+    justify-self: center;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .simple-header__logo-image {
+    object-fit: contain;
+    height: var(--logo-h-m);
+    width: var(--logo-w-m);
+  }
+
+  @media screen and (min-width: 750px) {
+    .simple-header__logo-image {
+      height: var(--logo-h);
+      width: var(--logo-w);
+    }
+  }
+
+  .simple-header__actions {
+    grid-column: 3;
+    display: inline-flex;
+    justify-self: end;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--gap-md);
+  }
+
+  /* Make sure account/cart icons line up to the far right */
+  .simple-header__actions header-actions,
+  .simple-header__actions .header-actions__action {
+    justify-self: end;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Custom Header (Simple)",
+  "tag": "header",
+  "class": "header-section",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Defaults to theme logo if empty" },
+    { "type": "range", "id": "logo_height", "label": "Logo height (desktop)", "min": 16, "max": 120, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "logo_height_mobile", "label": "Logo height (mobile)", "min": 16, "max": 120, "step": 1, "unit": "px", "default": 24 },
+    { "type": "checkbox", "id": "show_account", "label": "Show account", "default": true },
+    { "type": "checkbox", "id": "show_cart", "label": "Show cart", "default": true },
+    { "type": "checkbox", "id": "reserve_for_account", "label": "Reserve extra space for account icon", "default": true },
+    { "type": "range", "id": "bookend_width", "label": "Bookend width base (px)", "min": 44, "max": 200, "step": 2, "default": 88 },
+    { "type": "range", "id": "extra_account_space", "label": "Extra space when account enabled (px)", "min": 0, "max": 200, "step": 2, "default": 44 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "primary" }
+  ],
+  "presets": [
+    { "name": "Custom Header (Simple)" }
+  ]
+}
+{% endschema %}
+
+
