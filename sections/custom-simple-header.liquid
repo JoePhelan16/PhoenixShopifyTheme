@@ -1,16 +1,5 @@
 {% liquid
   assign logo_image = section.settings.logo | default: settings.logo
-
-  assign bookend_default = section.settings.bookend_width
-  if bookend_default == blank or bookend_default == 0
-    assign bookend_default = 88
-  endif
-
-  assign bookend = bookend_default
-  if shop.customer_accounts_enabled and section.settings.reserve_for_account
-    assign bookend = bookend_default | plus: section.settings.extra_account_space
-  endif
-
   assign logo_height = section.settings.logo_height
   assign logo_height_mobile = section.settings.logo_height_mobile
   if logo_image and logo_image.aspect_ratio
@@ -19,10 +8,8 @@
   endif
 %}
 
-<header class="simple-header color-{{ section.settings.color_scheme }}" style="--bookend: {{ bookend }}px;">
+<header class="simple-header color-{{ section.settings.color_scheme }}">
   <div class="simple-header__inner">
-    <div class="simple-header__left" aria-hidden="true"></div>
-
     <a href="{{ routes.root_url }}" class="simple-header__logo" aria-label="{{ shop.name }}">
       {% if logo_image %}
         {% render 'image',
@@ -39,8 +26,16 @@
 
     <div class="simple-header__actions">
       {% if section.settings.show_account and shop.customer_accounts_enabled %}
-        {% render 'account-popover' %}
-        {% render 'account-drawer' %}
+        {% case section.settings.account_behavior %}
+          {% when 'drawer' %}
+            {% render 'account-drawer' %}
+          {% when 'popover' %}
+            {% render 'account-popover' %}
+          {% else %}
+            <a href="{{ routes.account_login_url }}" class="header-actions__action" aria-label="{{ 'accessibility.account' | t }}">
+              {% render 'account-button', tag: 'span' %}
+            </a>
+        {% endcase %}
       {% endif %}
 
       {% if section.settings.show_cart %}
@@ -63,9 +58,11 @@
   }
 
   .simple-header__inner {
-    display: grid;
-    grid-template-columns: var(--bookend) 1fr var(--bookend);
+    position: relative;
+    display: flex;
     align-items: center;
+    justify-content: center;
+    min-height: calc(var(--logo-h-m, 24px) + var(--padding-sm) * 2);
     padding: var(--padding-sm) var(--padding-md);
   }
 
@@ -76,7 +73,7 @@
   }
 
   .simple-header__logo {
-    justify-self: center;
+    position: relative;
     text-decoration: none;
     color: inherit;
   }
@@ -95,9 +92,11 @@
   }
 
   .simple-header__actions {
-    grid-column: 3;
+    position: absolute;
+    right: var(--padding-md);
+    top: 50%;
+    transform: translateY(-50%);
     display: inline-flex;
-    justify-self: end;
     justify-content: flex-end;
     align-items: center;
     gap: var(--gap-md);
@@ -120,10 +119,13 @@
     { "type": "range", "id": "logo_height", "label": "Logo height (desktop)", "min": 16, "max": 116, "step": 1, "unit": "px", "default": 32 },
     { "type": "range", "id": "logo_height_mobile", "label": "Logo height (mobile)", "min": 16, "max": 116, "step": 1, "unit": "px", "default": 24 },
     { "type": "checkbox", "id": "show_account", "label": "Show account", "default": true },
+    { "type": "select", "id": "account_behavior", "label": "Account behavior", "options": [
+      { "value": "link", "label": "Open account page" },
+      { "value": "popover", "label": "Popover (desktop style)" },
+      { "value": "drawer", "label": "Drawer (mobile style)" }
+    ], "default": "link", "visible_if": "{{ section.settings.show_account }}" },
     { "type": "checkbox", "id": "show_cart", "label": "Show cart", "default": true },
-    { "type": "checkbox", "id": "reserve_for_account", "label": "Reserve extra space for account icon", "default": true },
-    { "type": "range", "id": "bookend_width", "label": "Bookend width base (px)", "min": 44, "max": 200, "step": 2, "default": 88 },
-    { "type": "range", "id": "extra_account_space", "label": "Extra space when account enabled (px)", "min": 0, "max": 200, "step": 2, "default": 44 },
+    
     { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "primary" }
   ],
   "presets": [
