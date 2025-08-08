@@ -198,7 +198,11 @@
     display: flex;
 
     @media screen and (max-width: 749px) {
-      justify-self: flex-end;
+      /* Align the grid item itself to the end of the right bookend */
+      justify-self: end;
+      /* Ensure the icons inside are pushed to the far right of the cell */
+      justify-content: flex-end;
+      align-items: center;
     }
   }
 
