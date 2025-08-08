@@ -110,11 +110,12 @@
   endif
 
   # Determine mobile bookend width (space reserved on left/right of logo)
-  #  - 44px for a single icon (default)
-  #  - 88px when customer accounts are enabled (account + cart)
-  assign mobile_bookend = 44
+  #  Increase to accommodate cart bubble + account icon widths on small screens
+  #  - 88px default (cart only)
+  #  - 132px when customer accounts are enabled (account + cart)
+  assign mobile_bookend = 88
   if shop.customer_accounts_enabled
-    assign mobile_bookend = 88
+    assign mobile_bookend = 132
   endif
 
   assign bottom_row_blocks = ''
