@@ -57,6 +57,7 @@
   .simple-header {
     position: relative;
     z-index: var(--layer-header, 10);
+    overflow-x: hidden;
   }
 
   .simple-header__inner {
@@ -83,6 +84,7 @@
     object-fit: contain;
     height: var(--logo-h-m);
     width: var(--logo-w-m);
+    max-width: calc(100vw - var(--actions-width, 0px) - (2 * var(--padding-md)) - var(--gap-md));
   }
 
   @media screen and (min-width: 750px) {
