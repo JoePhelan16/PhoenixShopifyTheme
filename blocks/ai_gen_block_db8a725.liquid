@@ -124,7 +124,47 @@
   .ai-subscription-product__description-{{ ai_gen_id }} {
     font-size: {{ block.settings.description_font_size }}px;
     line-height: 1.6;
-    color: {{ block.settings.description_color }};}
+    color: {{ block.settings.description_color }};
+    overflow: hidden;
+    max-height: calc(2 * 1.6em);
+  }
+
+  .ai-subscription-product__description-{{ ai_gen_id }}.is-expanded {
+    overflow: visible;
+    max-height: none;
+  }
+
+  .ai-subscription-product__description-toggle-{{ ai_gen_id }} {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  .ai-subscription-product__description-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    padding-bottom: 22px;
+  }
+
+  .ai-subscription-product__description-wrapper-{{ ai_gen_id }} .ai-subscription-product__description-toggle-{{ ai_gen_id }} {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+
+  .ai-subscription-product__description-wrapper-{{ ai_gen_id }}.is-expanded {
+    padding-bottom: 0;
+  }
+
+  .ai-subscription-product__description-wrapper-{{ ai_gen_id }}.is-expanded .ai-subscription-product__description-toggle-{{ ai_gen_id }} {
+    position: static;
+    margin-top: 8px;
+  }
 
   .ai-subscription-product__form-{{ ai_gen_id }} {
     display: flex;
@@ -265,57 +305,162 @@
   }
 
   .ai-subscription-product__donation-toggle-{{ ai_gen_id }} {
-    background: linear-gradient(135deg, {{ block.settings.donation_button_background_color }} 0%, {{ block.settings.donation_button_hover_background_color }} 100%);
-    color: {{ block.settings.donation_button_text_color }};
-    border: {{ block.settings.donation_button_border_width }}px solid {{ block.settings.donation_button_border_color }};
-    padding: {{ block.settings.donation_button_padding_vertical }}px {{ block.settings.donation_button_padding_horizontal }}px;
-    border-radius: {{ block.settings.donation_button_border_radius }}px;
-    font-size: {{ block.settings.donation_button_font_size }}px;
-    font-weight: {{ block.settings.donation_button_font_weight }};
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 100%;
     display: flex;
     align-items: center;
     gap: 12px;
-    text-align: left;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    position: relative;
-    overflow: hidden;
+    width: 100%;
+    background: transparent;
   }
 
   .ai-subscription-product__donation-toggle-{{ ai_gen_id }}::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s ease;
+    content: none;
   }
 
-  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover::before {
-    left: 100%;
-  }
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover::before { content: none; }
 
   .ai-subscription-product__donation-icon-{{ ai_gen_id }} {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    flex: 0 0 15%;
+    min-width: 44px;
+    padding: 0 12px;
+    background-color: #ffffff;
+    color: #000000;
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+    align-self: stretch;
     transition: transform 0.3s ease;
   }
 
   .ai-subscription-product__donation-text-{{ ai_gen_id }} {
-    flex: 1;
+    flex: 1 1 auto;
   }
 
-  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover {
-    background-color: {{ block.settings.donation_button_hover_background_color }};
-    color: {{ block.settings.donation_button_hover_text_color }};
-    border-color: {{ block.settings.donation_button_hover_border_color }};
+  .ai-subscription-product__donation-toggle-{{ ai_gen_id }}:hover { }
+
+  /* Reveal button (plus that expands to the right) */
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    background: {{ block.settings.donation_button_background_color }};
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 44px; /* start collapsed as a circle */
+    transition: max-width 0.55s cubic-bezier(0.645, 0.045, 0.355, 1), background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 44px; /* just after the plus area */
+    width: 0;
+    background: #ffffff;
+    border-radius: inherit;
+    transition: width 0.55s cubic-bezier(0.645, 0.045, 0.355, 1);
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }} .ai-subscription-product__donation-reveal-label-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+    transition: color 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }} .ai-subscription-product__donation-plus-icon-{{ ai_gen_id }} {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+    color: #000000; /* black plus */
+    transition: transform 0.3s ease;
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}:hover::after,
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}.is-open::after {
+    width: calc(100% - 44px);
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}:hover,
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}.is-open {
+    max-width: 320px; /* expand to reveal label */
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}:hover .ai-subscription-product__donation-reveal-label-{{ ai_gen_id }},
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}.is-open .ai-subscription-product__donation-reveal-label-{{ ai_gen_id }} {
+    color: #000000; /* text turns black over white */
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}.is-open .ai-subscription-product__donation-plus-icon-{{ ai_gen_id }} {
+    transform: rotate(45deg);
+  }
+
+  .ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}:hover .ai-subscription-product__donation-plus-icon-{{ ai_gen_id }} {
+    transform: rotate(45deg);
+  }
+
+  .ai-subscription-product__donation-plus-btn-{{ ai_gen_id }} {
+    background-color: #ffffff;
+    color: #000000;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    flex: 0 0 auto;
+  }
+
+  .ai-subscription-product__donation-plus-btn-{{ ai_gen_id }}:focus-visible,
+  .ai-subscription-product__donation-text-btn-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .ai-subscription-product__donation-plus-icon-{{ ai_gen_id }} {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+
+  .ai-subscription-product__donation-text-btn-{{ ai_gen_id }} {
+    background: transparent;
+    color: #ffffff;
+    border: none;
+    padding: {{ block.settings.donation_button_padding_vertical }}px {{ block.settings.donation_button_padding_horizontal }}px;
+    border-radius: {{ block.settings.donation_button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    flex: 1 1 auto;
+    text-align: left;
+  }
+
+  .ai-subscription-product__donation-text-btn-{{ ai_gen_id }}:hover {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .ai-subscription-product__donation-icon-{{ ai_gen_id }} svg {
+    color: inherit;
   }
 
 
@@ -520,8 +665,24 @@
           </div>
 
           {% if block.settings.show_description and product.description != blank %}
-            <div class="ai-subscription-product__description-{{ ai_gen_id }}">
-              {{ product.description }}
+            <div class="ai-subscription-product__description-wrapper-{{ ai_gen_id }}" data-description-wrapper>
+              <div
+                class="ai-subscription-product__description-{{ ai_gen_id }}"
+                id="description-{{ ai_gen_id }}"
+                data-description
+              >
+                {{ product.description }}
+              </div>
+              <button
+                type="button"
+                class="ai-subscription-product__description-toggle-{{ ai_gen_id }}"
+                data-description-toggle
+                aria-expanded="false"
+                aria-controls="description-{{ ai_gen_id }}"
+                style="display:none;"
+              >
+                Read more
+              </button>
             </div>
           {% endif %}
 
@@ -579,10 +740,11 @@
                           {{ selling_plan.name }}
                           {% if selling_plan.price_adjustments.size > 0 %}
                             {% assign adjustment = selling_plan.price_adjustments.first %}
-                            {% if adjustment.value_type == 'percentage' %}
-                              - Save {{ adjustment.value }}%
-                            {% elsif adjustment.value_type == 'fixed_amount' %}
-                              - Save {{ adjustment.value | money }}
+                            {% if adjustment and adjustment.value_type == 'percentage' %}
+                              {% assign adjustment_percentage = adjustment.value | plus: 0 %}
+                              {% if adjustment_percentage > 0 %}
+                                - Save {{ adjustment_percentage }}%
+                              {% endif %}
                             {% endif %}
                           {% endif %}
                         </option>
@@ -599,17 +761,14 @@
                   <div class="ai-subscription-product__donation-toggle-container-{{ ai_gen_id }}">
                     <button
                       type="button"
-                      class="ai-subscription-product__donation-toggle-{{ ai_gen_id }}"
+                      class="ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}"
                       data-donation-toggle
+                      aria-expanded="false"
                     >
-                      <span class="ai-subscription-product__donation-icon-{{ ai_gen_id }}">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                      </span>
-                      <span class="ai-subscription-product__donation-text-{{ ai_gen_id }}">
-                        Make a Donation
-                      </span>
+                      <svg class="ai-subscription-product__donation-plus-icon-{{ ai_gen_id }}" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span class="ai-subscription-product__donation-reveal-label-{{ ai_gen_id }}">Make a Donation</span>
                     </button>
                   </div>
                   
@@ -740,6 +899,7 @@
         this.setupVariantSelector();
         this.setupSubscriptionWidget();
         this.setupDonationWidget();
+        this.setupDescriptionClamp();
         this.setupMainAddToCart();
         this.updateTotalPrice();
       }
@@ -755,8 +915,46 @@
           donationOptions: this.querySelector('[data-donation-options]'),
           donationToggle: this.querySelector('[data-donation-toggle]'),
           variantIdInput: this.querySelector('[data-variant-id]'),
-          form: this.querySelector('form')
+          form: this.querySelector('form'),
+          description: this.querySelector('[data-description]'),
+          descriptionToggle: this.querySelector('[data-description-toggle]'),
+          descriptionWrapper: this.querySelector('[data-description-wrapper]')
         };
+      }
+
+      setupDescriptionClamp() {
+        const { description, descriptionToggle, descriptionWrapper } = this.elements;
+        if (!description || !descriptionToggle || !descriptionWrapper) return;
+
+        const isOverflowingTwoLines = () => {
+          // Compare total content height vs visible height
+          return description.scrollHeight - description.clientHeight > 1;
+        };
+
+        const updateToggleVisibility = () => {
+          const shouldShowToggle = isOverflowingTwoLines();
+          descriptionToggle.style.display = shouldShowToggle ? 'inline' : 'none';
+          descriptionToggle.setAttribute('aria-hidden', shouldShowToggle ? 'false' : 'true');
+        };
+
+        // Wait a frame for layout to settle, then compute
+        requestAnimationFrame(updateToggleVisibility);
+
+        // Toggle behavior
+        descriptionToggle.addEventListener('click', () => {
+          const isExpanded = description.classList.toggle('is-expanded');
+          descriptionWrapper.classList.toggle('is-expanded', isExpanded);
+          descriptionToggle.textContent = isExpanded ? 'Read less' : 'Read more';
+          descriptionToggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        });
+
+        // Recalculate on window resize
+        let resizeRafId = null;
+        const onResize = () => {
+          if (resizeRafId) cancelAnimationFrame(resizeRafId);
+          resizeRafId = requestAnimationFrame(updateToggleVisibility);
+        };
+        window.addEventListener('resize', onResize, { passive: true });
       }
       setupVariantSelector() {
         if (!this.productData || !this.productData.variants) return;
@@ -919,20 +1117,30 @@
         const donationOptions = this.querySelector('[data-donation-options]');
         const donationAddBtn = this.querySelector('[data-donation-add]');
 
-        if (donationToggle && donationOptions) {
-          donationToggle.addEventListener('click', () => {
+        const updateRevealVisual = () => {
+          const revealBtn = this.querySelector('.ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}');
+          if (!revealBtn || !donationOptions) return;
+          const isOpenNow = donationOptions.style.display !== 'none';
+          revealBtn.classList.toggle('is-open', isOpenNow);
+          if (donationToggle) donationToggle.setAttribute('aria-expanded', isOpenNow ? 'true' : 'false');
+        };
+
+        const toggleDonation = () => {
             const isVisible = donationOptions.style.display !== 'none';
-            const icon = donationToggle.querySelector('.ai-subscription-product__donation-icon-{{ ai_gen_id }}');
-            const text = donationToggle.querySelector('.ai-subscription-product__donation-text-{{ ai_gen_id }}');
+            const plusIcon = this.querySelector('.ai-subscription-product__donation-plus-icon-{{ ai_gen_id }}');
+            const textBtn = this.querySelector('.ai-subscription-product__donation-text-btn-{{ ai_gen_id }}');
             
             donationOptions.style.display = isVisible ? 'none' : 'block';
             
-            if (icon) {
-              icon.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(45deg)';
+            if (plusIcon) {
+              plusIcon.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(45deg)';
             }
-            
-            if (text) {
-              text.textContent = isVisible ? 'Make a Donation' : 'Remove Donation';
+            if (textBtn) {
+              textBtn.setAttribute('aria-expanded', (!isVisible).toString());
+              const textSpan = textBtn.querySelector('.ai-subscription-product__donation-text-{{ ai_gen_id }}');
+              if (textSpan) {
+                textSpan.textContent = isVisible ? 'Make a Donation' : 'Remove Donation';
+              }
             }
             
             // If closing the donation section, clear any selected donation
@@ -942,8 +1150,26 @@
             
             // Update total price when toggling donation section
             this.updateTotalPrice();
+
+          // Ensure the button stays visually expanded when open
+          updateRevealVisual();
+        };
+
+        if (donationToggle && donationOptions) {
+          donationToggle.addEventListener('click', () => {
+            toggleDonation();
+            // Visual open state on the reveal button
+            const revealBtn = this.querySelector('.ai-subscription-product__donation-reveal-btn-{{ ai_gen_id }}');
+            if (revealBtn) {
+              const isOpen = donationOptions.style.display !== 'none';
+              revealBtn.classList.toggle('is-open', isOpen);
+              donationToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
           });
         }
+
+        // Initialize visual state on load
+        updateRevealVisual();
 
 
         // Setup donation amount change listeners

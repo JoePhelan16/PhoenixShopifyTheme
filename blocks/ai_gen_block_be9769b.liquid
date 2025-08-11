@@ -58,6 +58,25 @@
     .ai-divider-transition-{{ ai_gen_id }} {
       height: {{ block.settings.divider_height | times: 0.7 }}px;
     }
+    
+    .ai-divider-path-{{ ai_gen_id }} {
+      {% case block.settings.animation_type %}
+        {% when 'scale' %}
+          transform: scaleY({{ block.settings.animation_intensity }}) translateY(-5px);
+        {% when 'wave' %}
+          transform: scaleX({{ block.settings.animation_intensity }}) translateY(-3px);
+        {% when 'bounce' %}
+          transform: translateY(-{{ block.settings.animation_intensity | times: 10 }}px) scaleY(1.05);
+        {% when 'stretch' %}
+          transform: scaleY({{ block.settings.animation_intensity }}) scaleX(1.02);
+        {% when 'float' %}
+          transform: translateY(-{{ block.settings.animation_intensity | times: 8 }}px);
+        {% when 'pulse' %}
+          transform: scale({{ block.settings.animation_intensity }});
+        {% else %}
+          transform: scaleY({{ block.settings.animation_intensity }}) translateY(-5px);
+      {% endcase %}
+    }
   }
 {% endstyle %}
 
